@@ -107,6 +107,10 @@ git commit -m "message"
 git push origin main
 
 git pull origin main
+
+
+git config --global user.email "janzenfaidiban@gmail.com"
+git config --global user.name "Janzen"
 ```
 
 © 2026 JDIH Pemerintah Kota Jayapura · Powered by [Nokensoft.com](https://nokensoft.com)
