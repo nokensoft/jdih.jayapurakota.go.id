@@ -81,10 +81,10 @@
             <a href="${tel}" class="hover:text-orange-400"><i class="fa-solid fa-phone text-orange-400 mr-1.5"></i>${e(s.phone)}</a>
             <span class="opacity-50 hidden md:inline">|</span>
             <a href="mailto:${e(s.email)}" class="hover:text-orange-400 hidden md:inline"><i class="fa-solid fa-envelope text-orange-400 mr-1.5"></i>${e(s.email)}</a>
-            <span class="opacity-50">|</span>
-            ${user
-              ? `<a href="admin.html" class="hover:text-orange-400"><i class="fa-solid fa-gauge text-orange-400 mr-1.5"></i>Dasbor</a>`
-              : `<a href="login.html" class="hover:text-orange-400"><i class="fa-solid fa-right-to-bracket text-orange-400 mr-1.5"></i>Masuk</a>`}
+            ${user // tombol Masuk sengaja tidak ditampilkan; login lewat tautan footer / login.html
+              ? `<span class="opacity-50">|</span>
+            <a href="admin.html" class="hover:text-orange-400"><i class="fa-solid fa-gauge text-orange-400 mr-1.5"></i>Dasbor</a>`
+              : ''}
             <span class="opacity-50">|</span>
             <button type="button" onclick="JDIH_THEME.toggle()" class="hover:text-orange-400" title="Ganti mode terang/gelap" aria-label="Ganti mode terang/gelap">
               <span class="theme-icon-moon"><i class="fa-solid fa-moon text-orange-400"></i></span>

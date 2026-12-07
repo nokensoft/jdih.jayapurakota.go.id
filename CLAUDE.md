@@ -78,6 +78,8 @@ jdih.jayapurakota.go.id/   # folder ini
   admin.html. **Perbarui `guide` setiap kali fitur panel berubah.** Entri bisa dibatasi peran lewat `roles`;
   entri `adminOnly` tidak tampil untuk akun OPD.
 - Topbar memakai teks "Jaringan Dokumentasi dan Informasi Hukum"; jam layanan sengaja tidak ditampilkan.
+  Tombol "Masuk" sengaja **tidak** ada di topbar (login lewat tautan footer "Login Petugas & OPD" / `login.html`);
+  tautan "Dasbor" hanya muncul bila sudah login.
 - Arahan desain yang sudah disepakati — pertahankan kecuali diminta berubah:
   - Warna & tata letak mengikuti `assets/mockup-konsep-awal.png`: topbar navy, header putih, navbar biru,
     hero beranda = video latar YouTube `-i_78kq9wbg` (youtube-nocookie, tanpa suara, berulang), **tanpa judul terlihat**
