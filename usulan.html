@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usulan Produk Hukum — JDIH Kota Jayapura</title>
+  <meta name="description" content="Pantau usulan rancangan produk hukum dari Organisasi Perangkat Daerah (OPD) Kota Jayapura, mulai dari pengajuan hingga penetapan.">
+  <link rel="canonical" href="https://jdih.jayapurakota.go.id/usulan.html">
+  <!-- Open Graph / Twitter Card (pratinjau saat tautan dibagikan) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JDIH Kota Jayapura">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Usulan Produk Hukum — JDIH Kota Jayapura">
+  <meta property="og:description" content="Pantau usulan rancangan produk hukum dari Organisasi Perangkat Daerah (OPD) Kota Jayapura, mulai dari pengajuan hingga penetapan.">
+  <meta property="og:url" content="https://jdih.jayapurakota.go.id/usulan.html">
+  <meta property="og:image" content="https://jdih.jayapurakota.go.id/assets/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo Kota Jayapura dan tampilan beranda JDIH Kota Jayapura">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Usulan Produk Hukum — JDIH Kota Jayapura">
+  <meta name="twitter:description" content="Pantau usulan rancangan produk hukum dari Organisasi Perangkat Daerah (OPD) Kota Jayapura, mulai dari pengajuan hingga penetapan.">
+  <meta name="twitter:image" content="https://jdih.jayapurakota.go.id/assets/og-image.jpg">
+  <link rel="icon" type="image/png" href="assets/kotajayapura-logo.png">
+  <link rel="apple-touch-icon" href="assets/kotajayapura-logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <script src="assets/js/data-dokumen.js"></script>
+  <script src="assets/js/store.js"></script>
+  <style>
+    [x-cloak]{display:none!important}
+    .field{width:100%;border:1px solid #e2e8f0;border-radius:.375rem;padding:.55rem .75rem;background:#fff;font-size:.9rem}
+    .field:focus{outline:none;border-color:#0d47a1;box-shadow:0 0 0 3px #e8f1fd}
+  </style>
+</head>
+<body class="font-sans bg-slate-50 text-slate-700 antialiased">
+
+  <div id="site-header"></div>
+
+  <div x-data="usulanPage()">
+    <section class="bg-gradient-to-br from-navy-700 via-navy-800 to-navy-950 text-white">
+      <div class="max-w-6xl mx-auto px-4 py-10 text-center">
+        <nav class="text-sm text-white/70">
+          <a href="index.html" class="hover:text-white">Beranda</a><span class="mx-2">/</span><span class="text-white">Usulan</span>
+        </nav>
+        <h1 class="mt-3 text-3xl sm:text-4xl font-black tracking-tight">Usulan Produk Hukum OPD</h1>
+
+        <form @submit.prevent class="mt-6 max-w-3xl mx-auto flex rounded-md overflow-hidden shadow-lg">
+          <input x-model.debounce.250ms="query" type="search" placeholder="Cari nomor registrasi (USL-...), judul, atau OPD..."
+                 class="flex-1 min-w-0 px-5 py-3 text-slate-700 border-0 focus:outline-none focus:ring-0">
+          <button type="submit" @click="document.getElementById('pantau').scrollIntoView({ behavior: 'smooth' })"
+                  class="bg-orange-500 hover:bg-orange-600 px-5 sm:px-8 font-bold text-white whitespace-nowrap">
+            <i class="fa-solid fa-magnifying-glass sm:hidden"></i><span class="hidden sm:inline">Lacak Usulan</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-12">
+
+      <!-- Statistik -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <template x-for="t in tiles" :key="t.status">
+          <button type="button" @click="status = (status === t.status ? '' : t.status); document.getElementById('pantau').scrollIntoView({ behavior: 'smooth' })"
+                  class="text-left bg-white rounded-lg shadow-sm border-l-4 p-5 hover:shadow-md transition-shadow"
+                  :class="status === t.status ? 'border-orange-400' : 'border-navy-800'">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500" x-text="t.status"></p>
+              <span class="text-orange-500"><i :class="info(t.status).icon"></i></span>
+            </div>
+            <p class="mt-2 text-3xl font-extrabold text-navy-800" x-text="t.count"></p>
+          </button>
+        </template>
+      </section>
+
+      <!-- Alur -->
+      <section>
+        <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Alur Pengajuan</h2>
+        <ol class="mt-6 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <template x-for="(st, i) in steps" :key="i">
+            <li class="bg-white rounded-lg shadow-sm p-5 relative">
+              <span class="w-10 h-10 rounded-full bg-navy-700 text-white grid place-items-center"><i :class="st.icon"></i></span>
+              <p class="mt-3 text-xs font-bold uppercase tracking-wider text-orange-500" x-text="'Tahap ' + (i + 1)"></p>
+              <h3 class="mt-1 font-extrabold text-slate-800" x-text="st.title"></h3>
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed" x-text="st.desc"></p>
+            </li>
+          </template>
+        </ol>
+      </section>
+
+      <div class="grid lg:grid-cols-3 gap-8 items-start">
+        <!-- Pantau usulan -->
+        <section id="pantau" class="lg:col-span-2 scroll-mt-20">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Pantau Usulan</h2>
+            <p class="text-sm text-slate-500 pb-3"><b x-text="filtered.length"></b> usulan</p>
+          </div>
+
+          <div class="mt-5 grid sm:grid-cols-3 gap-3">
+            <select x-model="status" class="field" aria-label="Filter status">
+              <option value="">Semua Status</option>
+              <template x-for="s in publicStatuses" :key="s"><option :value="s" x-text="s" :selected="s === status"></option></template>
+            </select>
+            <select x-model="type" class="field" aria-label="Filter jenis">
+              <option value="">Semua Jenis</option>
+              <template x-for="c in categories" :key="c.code"><option :value="c.code" x-text="c.name"></option></template>
+            </select>
+            <select x-model="opd" class="field" aria-label="Filter OPD">
+              <option value="">Semua OPD</option>
+              <template x-for="o in opds" :key="o.id"><option :value="o.id" x-text="o.name" :selected="o.id === opd"></option></template>
+            </select>
+          </div>
+
+          <div class="mt-5 space-y-4">
+            <template x-for="u in filtered" :key="u.id">
+              <article class="bg-white rounded-lg shadow-sm border-l-4 border-orange-400" x-data="{ open: false }">
+                <div class="p-5 sm:p-6">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                    <span class="font-mono text-xs font-bold text-slate-500" x-text="u.no"></span>
+                    <span class="px-2 py-0.5 rounded bg-brand-50 text-navy-700 text-xs font-extrabold" x-text="u.type"></span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full" :class="info(u.status).cls" x-text="u.status"></span>
+                    <span x-show="u.contoh" class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold" title="Usulan contoh untuk simulasi">Contoh</span>
+                  </div>
+                  <h3 class="mt-3 text-lg font-extrabold text-slate-900" x-text="u.title"></h3>
+                  <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500">
+                    <span><i class="fa-solid fa-building-columns text-brand-600 mr-1.5"></i><span x-text="opdName(u.opdId)"></span></span>
+                    <span><i class="fa-regular fa-calendar text-brand-600 mr-1.5"></i>Diajukan <span x-text="JDIH.formatDate(submittedAt(u))"></span></span>
+                  </p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <button type="button" @click="open = !open" class="border border-slate-200 hover:border-navy-700 hover:text-navy-700 text-sm px-4 py-2 rounded">
+                      <span x-text="open ? 'Tutup riwayat' : 'Lihat riwayat'"></span>
+                      <span class="ml-1 text-xs inline-block transition-transform" :class="open && 'rotate-180'"><i class="fa-solid fa-chevron-down"></i></span>
+                    </button>
+                    <a x-show="u.docId && docExists(u.docId)" :href="'detail.html?id=' + u.docId" class="bg-navy-800 hover:bg-navy-900 text-white text-sm px-4 py-2 rounded">
+                      <i class="fa-solid fa-file-lines mr-1.5"></i>Lihat produk hukum
+                    </a>
+                  </div>
+                </div>
+                <div x-show="open" x-cloak x-transition.opacity class="border-t border-slate-100 px-5 sm:px-6 py-5">
+                  <p x-show="u.desc" class="text-sm text-slate-600 leading-relaxed mb-5" x-text="u.desc"></p>
+                  <ol class="relative border-l-2 border-slate-200 ml-3 space-y-5">
+                    <template x-for="(ev, j) in publicHistory(u)" :key="j">
+                      <li class="pl-6 relative">
+                        <span class="absolute -left-[11px] top-0.5 w-5 h-5 rounded-full grid place-items-center text-[10px] ring-4 ring-white" :class="info(ev.status).cls"><i :class="info(ev.status).icon"></i></span>
+                        <p class="text-sm"><b class="text-slate-800" x-text="ev.status"></b> · <span class="text-slate-500" x-text="JDIH.formatDateTime(ev.at)"></span></p>
+                        <p x-show="ev.note" class="mt-1 text-sm text-slate-600" x-text="ev.note"></p>
+                      </li>
+                    </template>
+                  </ol>
+                </div>
+              </article>
+            </template>
+            <div x-show="!filtered.length" class="bg-white rounded-lg shadow-sm p-10 text-center text-slate-500">
+              <i class="fa-solid fa-folder-open text-3xl text-slate-300"></i>
+              <p class="mt-3">Tidak ada usulan yang cocok.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sidebar -->
+        <aside class="space-y-6 lg:sticky lg:top-20">
+          <div class="bg-navy-950 text-white rounded-lg shadow-sm p-6">
+            <span class="w-11 h-11 rounded-full bg-orange-500 grid place-items-center text-lg"><i class="fa-solid fa-file-signature"></i></span>
+            <h3 class="mt-4 text-lg font-extrabold">Petugas OPD?</h3>
+            <p class="mt-1.5 text-sm text-white/75 leading-relaxed">Masuk dengan akun OPD untuk menyusun dan mengajukan draf produk hukum instansi Anda.</p>
+            <a href="login.html" class="mt-4 inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 font-bold text-sm px-4 py-2.5 rounded">
+              <i class="fa-solid fa-right-to-bracket"></i>Masuk OPD
+            </a>
+            <p class="mt-3 text-xs text-white/60">Belum punya akun? <a href="kontak.html" class="underline hover:text-white">Hubungi Bagian Hukum</a>.</p>
+          </div>
+
+          <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-xl font-extrabold text-navy-800 pb-3 border-b border-slate-200">OPD Terdaftar</h3>
+            <ul class="mt-2 divide-y divide-slate-100">
+              <template x-for="o in opds" :key="o.id">
+                <li>
+                  <button type="button" @click="opd = (opd === o.id ? '' : o.id); document.getElementById('pantau').scrollIntoView({ behavior: 'smooth' })"
+                          class="w-full flex items-center justify-between gap-3 py-2.5 text-left text-sm hover:text-navy-700" :class="opd === o.id && 'text-navy-700 font-bold'">
+                    <span x-text="o.name"></span>
+                    <span class="min-w-[2rem] text-center text-xs font-extrabold px-2 py-1 rounded-full bg-brand-50 text-navy-800" x-text="countByOpd(o.id)"></span>
+                  </button>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/layout.js"></script>
+
+  <script>
+    function usulanPage() {
+      const db = JDIH.load();
+      // Draf belum diajukan sehingga tidak ditampilkan ke publik
+      const list = db.usulan.filter((u) => u.status !== 'Draf' && u.no);
+      return {
+        query: JDIH.param('q') || '', status: '', type: '', opd: '',
+        opds: db.opds,
+        categories: db.categories.filter((c) => list.some((u) => u.type === c.code)),
+        publicStatuses: JDIH.USULAN_STATUSES.filter((s) => s !== 'Draf'),
+        steps: [
+          { icon: 'fa-solid fa-pen-ruler',    title: 'Penyusunan Draf',  desc: 'OPD menyusun rancangan beserta latar belakang dan berkas draf di panel.' },
+          { icon: 'fa-solid fa-paper-plane',  title: 'Pengajuan',        desc: 'OPD mengajukan draf; sistem memberi nomor registrasi untuk pelacakan.' },
+          { icon: 'fa-solid fa-magnifying-glass', title: 'Verifikasi',   desc: 'Bagian Hukum memeriksa kelengkapan dan kesesuaian dengan peraturan di atasnya.' },
+          { icon: 'fa-solid fa-comments',     title: 'Pembahasan',       desc: 'Pembahasan dan harmonisasi; draf dapat dikembalikan ke OPD untuk direvisi.' },
+          { icon: 'fa-solid fa-circle-check', title: 'Penetapan',        desc: 'Produk hukum ditetapkan, lalu dipublikasikan di JDIH untuk masyarakat.' },
+        ],
+        info: (s) => JDIH.USULAN_STATUS_INFO[s] || {},
+        get tiles() {
+          return ['Diajukan', 'Dalam Pembahasan', 'Perlu Revisi', 'Ditetapkan'].map((s) => ({ status: s, count: list.filter((u) => u.status === s).length }));
+        },
+        opdName(id) { return (db.opds.find((o) => o.id === id) || {}).name || '-'; },
+        countByOpd(id) { return list.filter((u) => u.opdId === id).length; },
+        docExists(id) { return db.docs.some((d) => d.id === id); },
+        submittedAt(u) { return ((u.history || []).find((ev) => ev.status === 'Diajukan') || {}).at?.slice(0, 10) || u.createdAt; },
+        publicHistory(u) { return [...(u.history || [])].filter((ev) => ev.status !== 'Draf').reverse(); },
+        get filtered() {
+          const q = this.query.toLowerCase().trim();
+          return list
+            .filter((u) => (!this.status || u.status === this.status) && (!this.type || u.type === this.type) && (!this.opd || u.opdId === this.opd) &&
+                           (!q || [u.no, u.title, this.opdName(u.opdId)].join(' ').toLowerCase().includes(q)))
+            .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        },
+      };
+    }
+  </script>
+</body>
+</html>

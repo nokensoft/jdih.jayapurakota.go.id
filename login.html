@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Masuk Petugas — JDIH Kota Jayapura</title>
+  <title>Masuk — JDIH Kota Jayapura</title>
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/kotajayapura-logo.png">
 
@@ -37,8 +37,8 @@
 
       <form @submit.prevent="submit()" class="mt-8 bg-white rounded-lg shadow-xl p-8 space-y-5">
         <div>
-          <h1 class="text-xl font-extrabold text-navy-800">Masuk Petugas</h1>
-          <p class="text-sm text-slate-500 mt-1">Masuk untuk mengelola dokumen dan data JDIH.</p>
+          <h1 class="text-xl font-extrabold text-navy-800">Masuk Petugas &amp; OPD</h1>
+          <p class="text-sm text-slate-500 mt-1">Petugas Bagian Hukum mengelola dokumen; akun OPD mengajukan usulan produk hukum.</p>
         </div>
 
         <div x-show="error" x-cloak class="bg-red-50 text-red-700 text-sm rounded px-4 py-3">
@@ -74,14 +74,15 @@
         <div class="text-xs bg-brand-50 text-navy-800 rounded px-4 py-3">
           <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i>Mode simulasi</p>
           <p class="mt-1">Belum terhubung ke server — data tersimpan di browser ini. Isi otomatis akun contoh:</p>
-          <div class="mt-2.5 grid grid-cols-2 gap-2">
+          <div class="mt-2.5 grid grid-cols-3 gap-2">
             <template x-for="d in demos" :key="d.role">
               <button type="button" @click="fill(d)"
-                      class="flex items-center justify-center gap-2 rounded border border-navy-700 text-navy-700 hover:bg-navy-700 hover:text-white font-bold py-2 transition-colors"
+                      class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded border border-navy-700 text-navy-700 hover:bg-navy-700 hover:text-white font-bold py-2 px-1 transition-colors"
                       :title="d.username + ' / ' + d.password">
                 <span x-show="d.role === 'admin'"><i class="fa-solid fa-user-shield"></i></span>
                 <span x-show="d.role === 'operator'"><i class="fa-solid fa-user-pen"></i></span>
-                <span x-text="'Isi sebagai ' + d.label"></span>
+                <span x-show="d.role === 'opd'"><i class="fa-solid fa-building-columns"></i></span>
+                <span x-text="d.label"></span>
               </button>
             </template>
           </div>

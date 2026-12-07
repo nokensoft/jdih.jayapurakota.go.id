@@ -14,17 +14,60 @@
   const e = JDIH.escapeHtml;
   const headerEl = document.getElementById('site-header');
   const footerEl = document.getElementById('site-footer');
-  // Menu aktif: data-active di placeholder, atau ?kategori= di URL
-  const active = (headerEl && headerEl.dataset.active) || JDIH.param('kategori') || '';
+  // Menu utama: Beranda, Profil, Produk Hukum (dropdown kategori), Usulan, Kontak.
+  // Menu aktif ditentukan dari nama berkas halaman; kategori aktif dari ?kategori= atau data-active (halaman detail).
+  let page = (location.pathname.split('/').pop() || 'index').toLowerCase();
+  if (!page.includes('.')) page += '.html'; // server dengan URL bersih (mis. /tentang)
+  const PAGE_MENU = { 'index.html': 'beranda', 'tentang.html': 'profil', 'dokumen.html': 'produk', 'detail.html': 'produk',
+                      'usulan.html': 'usulan', 'kontak.html': 'kontak' };
+  const activeMenu = PAGE_MENU[page] || (headerEl && headerEl.dataset.menu) || '';
+  const activeCat = JDIH.param('kategori') || (headerEl && headerEl.dataset.active) || '';
   const tel = 'tel:' + (s.phone || '').replace(/[^0-9+]/g, '');
   const user = JDIH.currentUser();
 
-  const navItem = (c, mobile) => {
-    const on = c.code === active;
-    const href = `dokumen.html?kategori=${encodeURIComponent(c.code)}`;
-    return mobile
-      ? `<li><a href="${href}" class="block px-3 py-3 rounded ${on ? 'bg-navy-900' : ''}">${e(c.name)}</a></li>`
-      : `<li><a href="${href}" class="block px-5 py-4 transition-colors ${on ? 'bg-navy-900' : 'hover:bg-navy-900'}">${e(c.name)}</a></li>`;
+  const MENU = [
+    { id: 'beranda', label: 'Beranda', href: 'index.html' },
+    { id: 'profil',  label: 'Profil',  href: 'tentang.html' },
+    { id: 'produk',  label: 'Produk Hukum', href: 'dokumen.html', children: true },
+    { id: 'usulan',  label: 'Usulan',  href: 'usulan.html' },
+    { id: 'kontak',  label: 'Kontak',  href: 'kontak.html' },
+  ];
+  const catLink = (c) => `dokumen.html?kategori=${encodeURIComponent(c.code)}`;
+
+  const desktopItem = (m) => {
+    const on = m.id === activeMenu;
+    if (!m.children) {
+      return `<li><a href="${m.href}" class="block px-5 py-4 transition-colors ${on ? 'bg-navy-900' : 'hover:bg-navy-900'}"${on ? ' aria-current="page"' : ''}>${m.label}</a></li>`;
+    }
+    return `<li class="relative" x-data="{ dd: false }" @mouseenter="dd = true" @mouseleave="dd = false" @keydown.escape="dd = false" @click.outside="dd = false">
+      <button type="button" @click="dd = true" :aria-expanded="dd" aria-haspopup="true"
+              class="flex items-center gap-2 px-5 py-4 transition-colors ${on ? 'bg-navy-900' : 'hover:bg-navy-900'}" :class="dd && 'bg-navy-900'">
+        ${m.label}<span class="text-xs transition-transform" :class="dd && 'rotate-180'"><i class="fa-solid fa-chevron-down"></i></span>
+      </button>
+      <div x-show="dd" x-cloak x-transition.origin.top.left class="absolute left-0 top-full w-64 bg-white text-slate-700 rounded-b-lg shadow-lg border border-slate-200 py-2 z-50">
+        ${db.categories.map((c) => {
+          const cur = on && c.code === activeCat;
+          return `<a href="${catLink(c)}" class="flex items-center gap-3 px-4 py-2.5 font-semibold hover:bg-slate-50 hover:text-navy-700 ${cur ? 'text-navy-700 bg-slate-50' : ''}">
+            <span class="w-1.5 h-1.5 rounded-full ${cur ? 'bg-orange-500' : 'bg-slate-300'}"></span>${e(c.name)}</a>`;
+        }).join('')}
+        <a href="dokumen.html" class="mt-1 flex items-center gap-3 px-4 pt-3 pb-2 border-t border-slate-100 text-sm font-bold text-navy-700 hover:underline">
+          Semua Produk Hukum <i class="fa-solid fa-arrow-right text-xs"></i></a>
+      </div>
+    </li>`;
+  };
+
+  const mobileItem = (m) => {
+    const on = m.id === activeMenu;
+    if (!m.children) return `<li><a href="${m.href}" class="block px-3 py-3 rounded ${on ? 'bg-navy-900' : ''}">${m.label}</a></li>`;
+    return `<li x-data="{ sub: ${on} }">
+      <button type="button" @click="sub = !sub" :aria-expanded="sub" class="w-full flex items-center justify-between px-3 py-3 rounded ${on ? 'bg-navy-900' : ''}">
+        ${m.label}<span class="text-xs transition-transform" :class="sub && 'rotate-180'"><i class="fa-solid fa-chevron-down"></i></span>
+      </button>
+      <ul x-show="sub" x-cloak class="ml-3 pl-3 border-l border-white/20 font-semibold">
+        ${db.categories.map((c) => `<li><a href="${catLink(c)}" class="block px-3 py-2.5 rounded ${on && c.code === activeCat ? 'text-orange-400' : 'text-white/85'}">${e(c.name)}</a></li>`).join('')}
+        <li><a href="dokumen.html" class="block px-3 py-2.5 rounded text-white/85">Semua Produk Hukum</a></li>
+      </ul>
+    </li>`;
   };
 
   if (headerEl) {
@@ -67,12 +110,12 @@
       </header>
     </div>
 
-    <!-- NAVIGASI (kategori dokumen) -->
+    <!-- NAVIGASI UTAMA -->
     <nav class="sticky top-0 z-40 bg-navy-700 text-white shadow" x-data="{ open: false }"
          @toggle-menu.window="open = !open">
       <div class="max-w-6xl mx-auto px-4">
-        <ul class="hidden lg:flex font-bold text-[15px]">${db.categories.map((c) => navItem(c, false)).join('')}</ul>
-        <ul x-show="open" x-cloak x-transition class="lg:hidden flex flex-col py-2 font-bold">${db.categories.map((c) => navItem(c, true)).join('')}</ul>
+        <ul class="hidden lg:flex font-bold text-[15px]">${MENU.map(desktopItem).join('')}</ul>
+        <ul x-show="open" x-cloak x-transition class="lg:hidden flex flex-col py-2 font-bold">${MENU.map(mobileItem).join('')}</ul>
       </div>
     </nav>`;
   }
@@ -95,11 +138,11 @@
           <div>
             <h4 class="text-lg font-extrabold text-white">Tautan Cepat</h4>
             <ul class="mt-4 space-y-2.5 text-sm">
-              <li><a href="index.html" class="hover:text-orange-400">Beranda</a></li>
-              <li><a href="dokumen.html" class="hover:text-orange-400">Semua Dokumen</a></li>
-              <li><a href="tentang.html" class="hover:text-orange-400">Tentang JDIH</a></li>
+              <li><a href="dokumen.html" class="hover:text-orange-400">Semua Produk Hukum</a></li>
+              <li><a href="usulan.html" class="hover:text-orange-400">Usulan Produk Hukum OPD</a></li>
+              <li><a href="tentang.html" class="hover:text-orange-400">Profil JDIH</a></li>
               <li><a href="tentang.html#faq" class="hover:text-orange-400">Bantuan / FAQ</a></li>
-              <li><a href="login.html" class="hover:text-orange-400">Login Petugas</a></li>
+              <li><a href="login.html" class="hover:text-orange-400">Login Petugas &amp; OPD</a></li>
             </ul>
           </div>
           <div>

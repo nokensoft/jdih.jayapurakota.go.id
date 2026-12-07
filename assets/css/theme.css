@@ -82,3 +82,10 @@ html.dark .field:focus               { border-color: var(--dk-accent); box-shado
 
 /* ---------- Bayangan ---------- */
 html.dark .shadow-sm                 { box-shadow: 0 0 0 1px rgba(255, 255, 255, .04); }
+
+/* ---------- Usulan & navigasi (tambahan) ---------- */
+html.dark .ring-white                { --tw-ring-color: var(--dk-surface); } /* bingkai titik linimasa */
+html.dark .text-orange-600           { color: #fdba74; }
+html.dark .bg-slate-300              { background-color: #475569; }
+html.dark .border-l-slate-200,
+html.dark .border-slate-300          { border-color: var(--dk-line); }

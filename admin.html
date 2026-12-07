@@ -47,7 +47,9 @@
              class="flex items-center gap-3 px-4 py-3 rounded transition-colors"
              :class="[tab===m.id ? 'bg-navy-700 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white', collapsed ? 'lg:w-[52px]' : '']">
             <span class="w-5 shrink-0 text-center" :class="tab===m.id ? 'text-orange-400' : ''"><i :class="m.icon"></i></span>
-            <span x-text="m.label" class="whitespace-nowrap" :class="collapsed && 'lg:hidden'"></span>
+            <span x-text="m.label" class="flex-1 whitespace-nowrap" :class="collapsed && 'lg:hidden'"></span>
+            <span x-show="badge(m.id)" x-text="badge(m.id)" :title="badgeTitle(m.id)"
+                  class="min-w-[1.5rem] px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[11px] font-extrabold text-center" :class="collapsed && 'lg:hidden'"></span>
           </a>
         </template>
       </nav>
@@ -76,10 +78,10 @@
                       class="flex items-center gap-3 rounded-lg pl-2 pr-1.5 py-1 hover:bg-slate-50" :class="open && 'bg-slate-50'">
                 <div class="text-right leading-tight hidden sm:block">
                   <p class="text-sm font-bold text-slate-800" x-text="user.name"></p>
-                  <p class="text-xs text-slate-500" x-text="user.roleLabel"></p>
+                  <p class="text-xs text-slate-500 max-w-[16rem] truncate" x-text="user.opdName || user.roleLabel"></p>
                 </div>
                 <span class="w-9 h-9 rounded-full text-white grid place-items-center font-extrabold"
-                      :class="user.role==='admin' ? 'bg-navy-700' : 'bg-orange-500'" x-text="user.name.charAt(0).toUpperCase()"></span>
+                      :class="roleColor(user.role)" x-text="user.name.charAt(0).toUpperCase()"></span>
                 <span class="text-xs text-slate-400 transition-transform" :class="open && 'rotate-180'"><i class="fa-solid fa-chevron-down"></i></span>
               </button>
               <div x-show="open" x-cloak x-transition.origin.top.right role="menu"
@@ -87,18 +89,12 @@
                 <div class="px-4 pt-1 pb-3 border-b border-slate-100">
                   <p class="font-bold text-slate-800 truncate" x-text="user.name"></p>
                   <p class="text-xs text-slate-500 truncate" x-text="'@' + user.username + ' · ' + user.roleLabel"></p>
+                  <p x-show="user.opdName" class="mt-1 text-xs font-semibold text-slate-600" x-text="user.opdName"></p>
                 </div>
                 <div class="py-1 text-sm font-semibold">
                   <a href="#profil" @click="open = false" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-slate-700 hover:bg-slate-50">
                     <span class="w-5 text-center text-slate-400"><i class="fa-solid fa-id-badge"></i></span>Profil Saya
                   </a>
-                  <button type="button" @click="open = false; toggleSidebar()" role="menuitem" class="hidden lg:flex w-full items-center gap-3 px-4 py-2.5 text-slate-700 hover:bg-slate-50">
-                    <span class="w-5 text-center text-slate-400">
-                      <span x-show="!collapsed"><i class="fa-solid fa-angles-left"></i></span>
-                      <span x-show="collapsed" x-cloak><i class="fa-solid fa-angles-right"></i></span>
-                    </span>
-                    <span x-text="collapsed ? 'Tampilkan Sidebar' : 'Sembunyikan Sidebar'"></span>
-                  </button>
                   <a href="index.html" target="_blank" @click="open = false" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-slate-700 hover:bg-slate-50">
                     <span class="w-5 text-center text-slate-400"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>Lihat Situs
                   </a>
@@ -164,6 +160,7 @@
             </div>
           </div>
 
+          <div class="grid xl:grid-cols-2 gap-6">
           <div class="bg-white rounded-lg shadow-sm p-6">
             <div class="flex items-center justify-between gap-4">
               <h2 class="font-extrabold text-navy-800">Dokumen Terbaru</h2>
@@ -180,6 +177,23 @@
               </template>
             </ul>
           </div>
+
+          <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center justify-between gap-4">
+              <h2 class="font-extrabold text-navy-800">Usulan Menunggu Verifikasi</h2>
+              <a href="#usulan" class="text-sm font-bold text-navy-700 hover:underline">Semua usulan <i class="fa-solid fa-arrow-right ml-1"></i></a>
+            </div>
+            <ul class="mt-3 divide-y divide-slate-100">
+              <template x-for="u in pendingUsulan.slice(0, 5)" :key="u.id">
+                <li class="py-3 text-sm">
+                  <a href="#usulan" @click="openUsulan(u)" class="font-semibold text-slate-800 hover:text-navy-700 line-clamp-2" x-text="u.title"></a>
+                  <p class="mt-0.5 text-xs text-slate-500"><span class="font-mono" x-text="u.no"></span> · <span x-text="opdName(u.opdId)"></span> · <span x-text="JDIH.formatDate(u.updatedAt)"></span></p>
+                </li>
+              </template>
+              <li x-show="!pendingUsulan.length" class="py-6 text-center text-sm text-slate-500">Tidak ada usulan yang menunggu.</li>
+            </ul>
+          </div>
+          </div>
         </section>
 
         <!-- ========== DOKUMEN: FORMULIR TAMBAH/UBAH ========== -->
@@ -191,6 +205,12 @@
             <h2 class="text-lg font-extrabold text-navy-800" x-text="form.id ? 'Ubah Dokumen' : 'Tambah Dokumen'"></h2>
           </div>
           <button type="button" @click="cancelDocForm()" class="text-sm font-bold text-navy-700 hover:underline"><i class="fa-solid fa-arrow-left mr-1.5"></i>Kembali ke daftar</button>
+        </div>
+        <div x-show="form.fromUsulan" class="mx-6 mt-6 bg-brand-50 text-navy-800 text-sm rounded px-4 py-3">
+          <i class="fa-solid fa-file-signature mr-1.5"></i>Diterbitkan dari usulan
+          <b x-text="(usulanById(form.fromUsulan) || {}).no"></b> ·
+          <span x-text="opdName((usulanById(form.fromUsulan) || {}).opdId)"></span>.
+          Lengkapi nomor, tanggal penetapan, dan berkas PDF final.
         </div>
         <div class="p-6 grid sm:grid-cols-2 gap-4">
           <label class="block">
@@ -336,12 +356,377 @@
           </div>
         </section>
 
+        <!-- ========== USULAN: DAFTAR (OPD: usulan sendiri; admin/operator: semua yang sudah diajukan) ========== -->
+        <section x-show="tab==='usulan' && usulanView==='list'" x-cloak class="space-y-6">
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <template x-for="s in usulanStatusOptions" :key="s">
+              <button type="button" @click="uStatus = (uStatus === s ? '' : s)"
+                      class="text-left bg-white rounded-lg shadow-sm p-4 border-l-4 transition-shadow hover:shadow-md"
+                      :class="uStatus === s ? 'border-orange-400' : 'border-navy-800'">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500" x-text="s"></p>
+                  <span class="text-orange-500 text-sm"><i :class="uInfo(s).icon"></i></span>
+                </div>
+                <p class="mt-1 text-2xl font-extrabold text-navy-800" x-text="usulanScope.filter((u) => u.status === s).length"></p>
+              </button>
+            </template>
+          </div>
+
+          <div class="bg-white rounded-lg shadow-sm">
+            <div class="p-4 sm:p-5 flex flex-wrap items-center gap-3 border-b border-slate-100">
+              <div class="flex items-center border border-slate-200 rounded flex-1 min-w-[14rem] focus-within:border-navy-700">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 px-3"></i>
+                <input x-model.debounce.200ms="uQuery" type="search" placeholder="Cari nomor registrasi atau judul..." class="flex-1 min-w-0 py-2 pr-3 text-sm focus:outline-none">
+              </div>
+              <select x-model="uStatus" class="field !w-auto">
+                <option value="">Semua Status</option>
+                <template x-for="s in usulanStatusOptions" :key="s"><option :value="s" x-text="s" :selected="s===uStatus"></option></template>
+              </select>
+              <select x-model="uType" class="field !w-auto">
+                <option value="">Semua Jenis</option>
+                <template x-for="c in usulanCategories" :key="c.code"><option :value="c.code" x-text="c.name"></option></template>
+              </select>
+              <select x-show="!isOpd" x-model="uOpd" class="field !w-auto max-w-[16rem]">
+                <option value="">Semua OPD</option>
+                <template x-for="o in db.opds" :key="o.id"><option :value="o.id" x-text="o.name"></option></template>
+              </select>
+              <button x-show="isOpd" @click="openUsulanForm()" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold px-4 py-2.5 rounded whitespace-nowrap">
+                <i class="fa-solid fa-plus mr-1.5"></i>Buat Usulan
+              </button>
+            </div>
+
+            <div x-show="isOpd && !user.opdId" class="m-5 bg-red-50 text-red-700 text-sm rounded px-4 py-3">
+              <i class="fa-solid fa-circle-exclamation mr-1.5"></i>Akun Anda belum terhubung ke OPD. Hubungi admin.
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="pl-5 pr-2 py-3 font-bold text-right w-12">No.</th>
+                    <th class="px-5 py-3 font-bold">Usulan</th>
+                    <th class="px-5 py-3 font-bold">Status</th>
+                    <th class="px-5 py-3 font-bold whitespace-nowrap">Diperbarui</th>
+                    <th class="px-5 py-3 font-bold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <template x-for="(u, i) in usulanFiltered" :key="u.id">
+                    <tr class="hover:bg-slate-50 align-top">
+                      <td class="pl-5 pr-2 py-4 text-right text-slate-500 tabular-nums" x-text="i + 1"></td>
+                      <td class="px-5 py-4 min-w-[18rem]">
+                        <span class="font-mono text-xs font-bold text-slate-500 mr-1" x-text="u.no || 'Belum bernomor'"></span>
+                        <span class="px-2 py-0.5 rounded bg-brand-50 text-navy-700 text-xs font-extrabold" x-text="u.type"></span>
+                        <span x-show="u.contoh" class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold" title="Usulan contoh untuk simulasi">Contoh</span>
+                        <button type="button" @click="openUsulan(u)" class="mt-1.5 block text-left font-semibold text-slate-800 hover:text-navy-700" x-text="u.title"></button>
+                        <p x-show="!isOpd" class="text-xs text-slate-500 mt-0.5" x-text="opdName(u.opdId)"></p>
+                      </td>
+                      <td class="px-5 py-4"><span class="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap" :class="uInfo(u.status).cls" x-text="u.status"></span></td>
+                      <td class="px-5 py-4 whitespace-nowrap" x-text="JDIH.formatDate(u.updatedAt)"></td>
+                      <td class="px-5 py-4">
+                        <div class="flex justify-end gap-1">
+                          <button @click="openUsulan(u)" title="Lihat" class="w-8 h-8 grid place-items-center rounded text-slate-500 hover:bg-slate-100 hover:text-navy-700"><i class="fa-solid fa-eye"></i></button>
+                          <button x-show="canEditUsulan(u)" @click="openUsulanForm(u)" title="Ubah" class="w-8 h-8 grid place-items-center rounded text-slate-500 hover:bg-slate-100 hover:text-navy-700"><i class="fa-solid fa-pen"></i></button>
+                          <button x-show="isOpd && u.status==='Draf'" @click="confirmDeleteUsulan(u)" title="Hapus" class="w-8 h-8 grid place-items-center rounded text-slate-500 hover:bg-red-50 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                  <tr x-show="usulanFiltered.length===0">
+                    <td colspan="5" class="px-5 py-12 text-center text-slate-500" x-text="usulanScope.length ? 'Tidak ada usulan yang cocok.' : (isOpd ? 'Belum ada usulan. Klik Buat Usulan untuk memulai.' : 'Belum ada usulan yang diajukan OPD.')"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== USULAN: DETAIL ========== -->
+        <section x-show="tab==='usulan' && usulanView==='detail' && usulanCur" x-cloak>
+          <template x-if="usulanCur">
+            <div class="grid lg:grid-cols-3 gap-6 items-start">
+              <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-lg shadow-sm">
+                  <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs text-slate-500"><button type="button" @click="usulanView='list'" class="hover:text-navy-700 hover:underline">Usulan</button> / <span x-text="usulanCur.no || 'Draf'"></span></p>
+                    <button type="button" @click="usulanView='list'" class="text-sm font-bold text-navy-700 hover:underline"><i class="fa-solid fa-arrow-left mr-1.5"></i>Kembali ke daftar</button>
+                  </div>
+                  <div class="p-6">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-slate-500" x-text="usulanCur.no || 'Belum bernomor (draf)'"></span>
+                      <span class="px-2 py-0.5 rounded bg-brand-50 text-navy-700 text-xs font-extrabold" x-text="usulanCur.type"></span>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-full" :class="uInfo(usulanCur.status).cls" x-text="usulanCur.status"></span>
+                      <span x-show="usulanCur.contoh" class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold">Contoh</span>
+                    </div>
+                    <h2 class="mt-3 text-xl font-extrabold text-slate-800" x-text="usulanCur.title"></h2>
+                    <p class="mt-1 text-sm text-slate-500" x-text="uInfo(usulanCur.status).desc"></p>
+                    <dl class="mt-5 grid sm:grid-cols-2 gap-x-6 text-sm">
+                      <div class="py-2.5"><dt class="text-xs font-bold uppercase tracking-wider text-slate-500">OPD Pengusul</dt><dd class="mt-0.5 text-slate-800 font-semibold" x-text="opdName(usulanCur.opdId)"></dd></div>
+                      <div class="py-2.5"><dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Jenis</dt><dd class="mt-0.5 text-slate-800" x-text="catName(usulanCur.type)"></dd></div>
+                      <div class="py-2.5"><dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Dibuat</dt><dd class="mt-0.5 text-slate-800" x-text="JDIH.formatDate(usulanCur.createdAt)"></dd></div>
+                      <div class="py-2.5"><dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Diperbarui</dt><dd class="mt-0.5 text-slate-800" x-text="JDIH.formatDate(usulanCur.updatedAt)"></dd></div>
+                      <div class="py-2.5 sm:col-span-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Berkas Draf</dt>
+                        <dd class="mt-1">
+                          <button x-show="usulanCur.file" type="button" @click="notify('Simulasi: berkas draf belum tersimpan di server.')"
+                                  class="inline-flex items-center gap-2 border border-slate-200 rounded px-3 py-2 hover:border-navy-700 hover:text-navy-700">
+                            <i class="fa-solid fa-file-word text-navy-700"></i><span x-text="usulanCur.file"></span>
+                          </button>
+                          <span x-show="!usulanCur.file" class="text-slate-500">Belum diunggah</span>
+                        </dd>
+                      </div>
+                    </dl>
+                    <div x-show="usulanCur.desc" class="mt-4">
+                      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Latar Belakang / Ringkasan</p>
+                      <p class="mt-1.5 text-slate-700 leading-relaxed" x-text="usulanCur.desc"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Riwayat -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                  <h3 class="font-extrabold text-navy-800">Riwayat Proses</h3>
+                  <ol class="mt-5 relative border-l-2 border-slate-200 ml-3 space-y-5">
+                    <template x-for="(ev, j) in [...usulanCur.history].reverse()" :key="usulanCur.id + '-' + usulanCur.history.length + '-' + j">
+                      <li class="pl-6 relative">
+                        <span class="absolute -left-[11px] top-0.5 w-5 h-5 rounded-full grid place-items-center text-[10px] ring-4 ring-white" :class="uInfo(ev.status).cls"><i :class="uInfo(ev.status).icon"></i></span>
+                        <p class="text-sm"><b class="text-slate-800" x-text="ev.status"></b> · <span class="text-slate-500" x-text="JDIH.formatDateTime(ev.at)"></span></p>
+                        <p class="text-xs text-slate-500" x-text="'oleh ' + ev.by"></p>
+                        <p x-show="ev.note" class="mt-1.5 text-sm text-slate-700 bg-slate-50 rounded px-3 py-2" x-text="ev.note"></p>
+                      </li>
+                    </template>
+                  </ol>
+                </div>
+              </div>
+
+              <!-- Panel aksi -->
+              <div class="space-y-6 lg:sticky lg:top-24">
+                <!-- OPD -->
+                <div x-show="isOpd" class="bg-white rounded-lg shadow-sm p-6 space-y-3">
+                  <h3 class="font-extrabold text-navy-800">Tindakan</h3>
+                  <template x-if="canEditUsulan(usulanCur)">
+                    <div class="space-y-3">
+                      <p x-show="usulanCur.status==='Perlu Revisi'" class="text-sm bg-orange-50 text-orange-600 rounded px-3 py-2">
+                        <i class="fa-solid fa-rotate mr-1"></i>Perbaiki draf sesuai catatan Bagian Hukum, lalu ajukan kembali.
+                      </p>
+                      <button @click="openUsulanForm(usulanCur)" class="w-full border border-slate-200 hover:border-navy-700 hover:text-navy-700 text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-pen mr-1.5"></i>Ubah Draf</button>
+                      <button @click="confirmSubmitUsulan(usulanCur)" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-paper-plane mr-1.5"></i>Ajukan ke Bagian Hukum</button>
+                      <button x-show="usulanCur.status==='Draf'" @click="confirmDeleteUsulan(usulanCur)" class="w-full border border-red-200 text-red-600 hover:bg-red-50 text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-trash mr-1.5"></i>Hapus Draf</button>
+                    </div>
+                  </template>
+                  <p x-show="!canEditUsulan(usulanCur)" class="text-sm text-slate-500">
+                    Usulan sedang diproses atau sudah selesai, sehingga tidak dapat diubah. Pantau perkembangannya di riwayat proses.
+                  </p>
+                  <a x-show="usulanCur.docId && docExists(usulanCur.docId)" :href="'detail.html?id=' + usulanCur.docId" target="_blank"
+                     class="block text-center bg-navy-700 hover:bg-navy-900 text-white text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-file-lines mr-1.5"></i>Lihat Produk Hukum</a>
+                </div>
+
+                <!-- Bagian Hukum -->
+                <form x-show="!isOpd && !['Ditetapkan','Ditolak'].includes(usulanCur.status)" @submit.prevent="confirmReview()" class="bg-white rounded-lg shadow-sm p-6 space-y-4">
+                  <div>
+                    <h3 class="font-extrabold text-navy-800">Tindak Lanjut</h3>
+                    <p class="text-sm text-slate-500 mt-0.5">Catatan tampil di riwayat dan dapat dibaca OPD serta publik.</p>
+                  </div>
+                  <div class="space-y-2">
+                    <template x-for="s in reviewOptions" :key="s">
+                      <label class="flex items-center gap-2.5 border rounded px-3 py-2.5 cursor-pointer" :class="review.status===s ? 'border-navy-700 bg-brand-50' : 'border-slate-200'">
+                        <input type="radio" name="review" :value="s" x-model="review.status" class="accent-navy-700">
+                        <span class="text-sm" :class="review.status===s ? 'text-navy-700' : 'text-slate-500'"><i :class="uInfo(s).icon"></i></span>
+                        <span class="text-sm font-bold text-slate-800" x-text="s"></span>
+                      </label>
+                    </template>
+                  </div>
+                  <label class="block">
+                    <span class="text-sm font-bold text-slate-600">Catatan <span x-show="['Perlu Revisi','Ditolak'].includes(review.status)" class="text-red-500">*</span></span>
+                    <textarea x-model="review.note" rows="3" class="field mt-1.5" placeholder="mis. Lengkapi naskah akademik..."></textarea>
+                  </label>
+                  <button class="w-full bg-navy-700 hover:bg-navy-900 text-white text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Tindak Lanjut</button>
+                </form>
+
+                <div x-show="!isOpd && usulanCur.status==='Ditetapkan'" class="bg-white rounded-lg shadow-sm p-6 space-y-3">
+                  <h3 class="font-extrabold text-navy-800">Publikasi</h3>
+                  <template x-if="usulanCur.docId && docExists(usulanCur.docId)">
+                    <div class="space-y-3">
+                      <p class="text-sm text-emerald-700 bg-emerald-50 rounded px-3 py-2"><i class="fa-solid fa-circle-check mr-1"></i>Sudah terbit di Produk Hukum.</p>
+                      <a :href="'detail.html?id=' + usulanCur.docId" target="_blank" class="block text-center border border-slate-200 hover:border-navy-700 hover:text-navy-700 text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-eye mr-1.5"></i>Lihat di situs</a>
+                    </div>
+                  </template>
+                  <template x-if="!(usulanCur.docId && docExists(usulanCur.docId))">
+                    <div class="space-y-3">
+                      <p class="text-sm text-slate-500">Usulan sudah ditetapkan. Terbitkan sebagai dokumen agar tampil di menu Produk Hukum situs publik.</p>
+                      <button @click="publishUsulan(usulanCur)" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-upload mr-1.5"></i>Terbitkan ke Produk Hukum</button>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </template>
+        </section>
+
+        <!-- ========== USULAN: FORMULIR (OPD) ========== -->
+        <section x-show="tab==='usulan' && usulanView==='form'" x-cloak>
+          <form @submit.prevent="saveUsulan(false)" class="bg-white rounded-lg shadow-sm max-w-3xl">
+            <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs text-slate-500"><button type="button" @click="cancelUsulanForm()" class="hover:text-navy-700 hover:underline">Usulan</button> / <span x-text="usulanForm.id ? 'Ubah' : 'Buat'"></span></p>
+                <h2 class="text-lg font-extrabold text-navy-800" x-text="usulanForm.id ? 'Ubah Draf Usulan' : 'Buat Usulan Produk Hukum'"></h2>
+              </div>
+              <button type="button" @click="cancelUsulanForm()" class="text-sm font-bold text-navy-700 hover:underline"><i class="fa-solid fa-arrow-left mr-1.5"></i>Kembali ke daftar</button>
+            </div>
+            <div class="p-6 grid sm:grid-cols-2 gap-4">
+              <label class="block">
+                <span class="text-sm font-bold text-slate-600">OPD Pengusul</span>
+                <input :value="user.opdName || '-'" disabled class="field mt-1.5 !bg-slate-50 text-slate-500 cursor-not-allowed">
+              </label>
+              <label class="block">
+                <span class="text-sm font-bold text-slate-600">Jenis Produk Hukum <span class="text-red-500">*</span></span>
+                <select x-model="usulanForm.type" required class="field mt-1.5">
+                  <template x-for="c in usulanCategories" :key="c.code"><option :value="c.code" x-text="c.name" :selected="c.code===usulanForm.type"></option></template>
+                </select>
+              </label>
+              <label class="block sm:col-span-2">
+                <span class="text-sm font-bold text-slate-600">Judul Rancangan <span class="text-red-500">*</span></span>
+                <textarea x-model="usulanForm.title" rows="2" required class="field mt-1.5" :placeholder="'Rancangan ' + catName(usulanForm.type) + ' tentang ...'"></textarea>
+              </label>
+              <label class="block sm:col-span-2">
+                <span class="text-sm font-bold text-slate-600">Latar Belakang / Ringkasan <span class="text-red-500">*</span></span>
+                <textarea x-model="usulanForm.desc" rows="4" required class="field mt-1.5" placeholder="Alasan perlunya pengaturan, pokok-pokok materi, dan dasar hukum terkait."></textarea>
+              </label>
+              <div class="sm:col-span-2">
+                <span class="text-sm font-bold text-slate-600">Berkas Draf (Word/PDF)</span>
+                <label class="mt-1.5 flex items-center gap-3 border-2 border-dashed border-slate-200 rounded px-4 py-3 cursor-pointer hover:border-navy-700">
+                  <i class="fa-solid fa-file-arrow-up text-2xl text-navy-700"></i>
+                  <span class="text-sm flex-1 min-w-0 truncate"
+                        x-text="usulanForm.uploadName ? usulanForm.uploadName + ' (simulasi unggah)' : (usulanForm.file || 'Pilih berkas .doc, .docx, atau .pdf (simulasi — berkas tidak benar-benar diunggah)')"></span>
+                  <input type="file" accept=".doc,.docx,.pdf" class="hidden" @change="if ($event.target.files[0]) usulanForm.uploadName = $event.target.files[0].name">
+                </label>
+              </div>
+              <label class="block sm:col-span-2">
+                <span class="text-sm font-bold text-slate-600">Catatan untuk Bagian Hukum <span class="font-normal text-slate-500">(opsional, dikirim saat diajukan)</span></span>
+                <textarea x-model="usulanForm.note" rows="2" class="field mt-1.5" placeholder="mis. Naskah akademik sudah dilampirkan."></textarea>
+              </label>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">
+              <button type="button" @click="cancelUsulanForm()" class="px-4 py-2.5 rounded border border-slate-200 text-sm font-bold hover:bg-slate-50">Batal</button>
+              <button class="px-5 py-2.5 rounded border border-navy-700 text-navy-700 hover:bg-brand-50 text-sm font-bold"><i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Draf</button>
+              <button type="button" @click="saveUsulan(true)" class="px-5 py-2.5 rounded bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold"><i class="fa-solid fa-paper-plane mr-1.5"></i>Simpan &amp; Ajukan</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ========== PESAN MASUK (dari halaman Kontak) ========== -->
+        <section x-show="tab==='pesan'" x-cloak class="bg-white rounded-lg shadow-sm">
+          <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+            <div>
+              <h2 class="font-extrabold text-navy-800">Pesan dari Halaman Kontak</h2>
+              <p class="text-sm text-slate-500 mt-0.5"><span x-text="db.messages.length"></span> pesan · <span x-text="unreadCount"></span> belum dibaca</p>
+            </div>
+            <div class="flex gap-1 text-sm font-bold">
+              <template x-for="f in [['', 'Semua'], ['unread', 'Belum dibaca']]" :key="f[0]">
+                <button type="button" @click="msgFilter = f[0]" class="px-3 py-1.5 rounded"
+                        :class="msgFilter===f[0] ? 'bg-navy-700 text-white' : 'border border-slate-200 hover:text-navy-700'" x-text="f[1]"></button>
+              </template>
+            </div>
+          </div>
+          <ul class="divide-y divide-slate-100">
+            <template x-for="m in messagesFiltered" :key="m.id">
+              <li>
+                <button type="button" @click="toggleMessage(m)" class="w-full text-left px-5 py-4 flex items-start gap-3 hover:bg-slate-50">
+                  <span class="mt-1.5 w-2.5 h-2.5 shrink-0 rounded-full" :class="m.read ? 'bg-slate-300' : 'bg-orange-500'" :title="m.read ? 'Sudah dibaca' : 'Belum dibaca'"></span>
+                  <span class="flex-1 min-w-0">
+                    <span class="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <span class="text-slate-800" :class="!m.read && 'font-extrabold'" x-text="m.name"></span>
+                      <span class="text-xs text-slate-500 whitespace-nowrap" x-text="JDIH.formatDateTime(m.at)"></span>
+                    </span>
+                    <span class="block text-sm font-semibold text-slate-700" x-text="m.subject"></span>
+                    <span x-show="msgOpen !== m.id" class="block text-sm text-slate-500 truncate" x-text="m.message"></span>
+                  </span>
+                </button>
+                <div x-show="msgOpen === m.id" x-cloak class="px-5 pb-5 pl-11">
+                  <p class="text-sm text-slate-500" x-text="m.email"></p>
+                  <p class="mt-2 text-slate-700 leading-relaxed whitespace-pre-line" x-text="m.message"></p>
+                  <div class="mt-4 flex flex-wrap gap-2 text-sm font-bold">
+                    <a :href="'mailto:' + m.email + '?subject=' + encodeURIComponent('Re: ' + m.subject)" class="px-4 py-2 rounded bg-navy-700 hover:bg-navy-900 text-white"><i class="fa-solid fa-reply mr-1.5"></i>Balas via Email</a>
+                    <button type="button" @click="m.read = false; msgOpen = null; persist('Ditandai belum dibaca.')" class="px-4 py-2 rounded border border-slate-200 hover:text-navy-700">Tandai belum dibaca</button>
+                    <button type="button" @click="confirmDeleteMessage(m)" class="px-4 py-2 rounded border border-red-200 text-red-600 hover:bg-red-50"><i class="fa-solid fa-trash mr-1.5"></i>Hapus</button>
+                  </div>
+                </div>
+              </li>
+            </template>
+            <li x-show="!messagesFiltered.length" class="px-5 py-12 text-center text-slate-500" x-text="msgFilter ? 'Semua pesan sudah dibaca.' : 'Belum ada pesan.'"></li>
+          </ul>
+        </section>
+
+        <!-- ========== OPD TERDAFTAR (khusus admin) ========== -->
+        <section x-show="tab==='opd'" x-cloak class="grid lg:grid-cols-3 gap-6 items-start">
+          <div class="lg:col-span-2 bg-white rounded-lg shadow-sm">
+            <div class="p-5 border-b border-slate-100">
+              <h2 class="font-extrabold text-navy-800">OPD Terdaftar</h2>
+              <p class="text-sm text-slate-500 mt-1">OPD yang terdaftar dapat diberi akun untuk mengajukan usulan produk hukum. Daftar ini juga tampil di halaman Usulan.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-5 py-3 font-bold">Kode</th>
+                    <th class="px-5 py-3 font-bold">Nama OPD</th>
+                    <th class="px-5 py-3 font-bold text-right">Akun</th>
+                    <th class="px-5 py-3 font-bold text-right">Usulan</th>
+                    <th class="px-5 py-3 font-bold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <template x-for="o in db.opds" :key="o.id">
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-brand-50 text-navy-700 text-xs font-extrabold" x-text="o.code"></span></td>
+                      <td class="px-5 py-3 min-w-[14rem]">
+                        <template x-if="editOpd !== o.id"><span class="font-semibold text-slate-800" x-text="o.name"></span></template>
+                        <template x-if="editOpd === o.id">
+                          <input x-model="editOpdName" @keydown.enter.prevent="saveOpdName(o)" @keydown.escape.stop="editOpd = null" class="field" x-init="$nextTick(() => $el.focus())">
+                        </template>
+                      </td>
+                      <td class="px-5 py-3 text-right" x-text="opdUsers(o.id).length"></td>
+                      <td class="px-5 py-3 text-right" x-text="db.usulan.filter((u) => u.opdId === o.id).length"></td>
+                      <td class="px-5 py-3">
+                        <div class="flex justify-end gap-1">
+                          <button @click="newOpdAccount(o)" title="Buat akun OPD" class="w-8 h-8 grid place-items-center rounded text-slate-500 hover:bg-slate-100 hover:text-navy-700"><i class="fa-solid fa-user-plus"></i></button>
+                          <template x-if="editOpd !== o.id">
+                            <button @click="editOpd = o.id; editOpdName = o.name" title="Ubah nama" class="w-8 h-8 grid place-items-center rounded text-slate-500 hover:bg-slate-100 hover:text-navy-700"><i class="fa-solid fa-pen"></i></button>
+                          </template>
+                          <template x-if="editOpd === o.id">
+                            <button @click="saveOpdName(o)" title="Simpan" class="w-8 h-8 grid place-items-center rounded text-emerald-600 hover:bg-emerald-50"><i class="fa-solid fa-check"></i></button>
+                          </template>
+                          <button @click="confirmDeleteOpd(o)" title="Hapus" class="w-8 h-8 grid place-items-center rounded text-slate-500 hover:bg-red-50 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <form @submit.prevent="addOpd()" class="bg-white rounded-lg shadow-sm p-5 space-y-4">
+            <h2 class="font-extrabold text-navy-800">Daftarkan OPD</h2>
+            <label class="block">
+              <span class="text-sm font-bold text-slate-600">Kode / Singkatan</span>
+              <input x-model="newOpd.code" @input="newOpd.code = newOpd.code.toUpperCase().replace(/[^A-Z0-9]/g, '')" maxlength="12" required placeholder="mis. DISPAR" class="field mt-1.5">
+            </label>
+            <label class="block">
+              <span class="text-sm font-bold text-slate-600">Nama OPD</span>
+              <input x-model="newOpd.name" required placeholder="mis. Dinas Pariwisata" class="field mt-1.5">
+            </label>
+            <button class="w-full bg-navy-700 hover:bg-navy-900 text-white text-sm font-bold py-2.5 rounded"><i class="fa-solid fa-plus mr-1.5"></i>Daftarkan</button>
+            <p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info mr-1"></i>Setelah terdaftar, klik ikon <i class="fa-solid fa-user-plus"></i> untuk membuat akun login OPD.</p>
+          </form>
+        </section>
+
         <!-- ========== KATEGORI ========== -->
         <section x-show="tab==='kategori'" x-cloak class="grid lg:grid-cols-3 gap-6 items-start">
           <div class="lg:col-span-2 bg-white rounded-lg shadow-sm">
             <div class="p-5 border-b border-slate-100">
               <h2 class="font-extrabold text-navy-800">Daftar Kategori</h2>
-              <p class="text-sm text-slate-500 mt-1">Kategori tampil sebagai menu navigasi utama situs publik.</p>
+              <p class="text-sm text-slate-500 mt-1">Kategori tampil di menu Produk Hukum situs publik, sesuai urutan di sini.</p>
             </div>
             <ul class="divide-y divide-slate-100">
               <template x-for="(c, i) in db.categories" :key="c.code">
@@ -421,7 +806,7 @@
           </label>
           <div>
             <span class="text-sm font-bold text-slate-600">Peran <span class="text-red-500">*</span></span>
-            <div class="mt-1.5 grid grid-cols-2 gap-2">
+            <div class="mt-1.5 grid sm:grid-cols-3 gap-2">
               <template x-for="(r, key) in ROLES" :key="key">
                 <label class="flex items-start gap-2.5 border rounded px-3 py-2.5 cursor-pointer"
                        :class="userForm.role===key ? 'border-navy-700 bg-brand-50' : 'border-slate-200'">
@@ -434,6 +819,14 @@
               </template>
             </div>
           </div>
+          <label x-show="userForm.role==='opd'" class="block">
+            <span class="text-sm font-bold text-slate-600">OPD <span class="text-red-500">*</span></span>
+            <select x-model="userForm.opdId" class="field mt-1.5">
+              <option value="">Pilih OPD terdaftar</option>
+              <template x-for="o in db.opds" :key="o.id"><option :value="o.id" x-text="o.name" :selected="o.id===userForm.opdId"></option></template>
+            </select>
+            <span class="block mt-1 text-xs text-slate-500">Akun OPD hanya bisa melihat dan mengajukan usulan milik OPD ini.</span>
+          </label>
           <label class="flex items-center gap-2.5" :class="userForm.id===user.id && 'opacity-50'">
             <input type="checkbox" x-model="userForm.active" :disabled="userForm.id===user.id" class="w-4 h-4 accent-navy-700">
             <span class="text-sm font-bold text-slate-600">Akun aktif (boleh masuk)</span>
@@ -477,7 +870,7 @@
                       <td class="px-5 py-4 min-w-[14rem]">
                         <div class="flex items-center gap-3">
                           <span class="w-9 h-9 shrink-0 rounded-full grid place-items-center font-extrabold text-white"
-                                :class="u.role==='admin' ? 'bg-navy-700' : 'bg-orange-500'" x-text="u.name.charAt(0).toUpperCase()"></span>
+                                :class="roleColor(u.role)" x-text="u.name.charAt(0).toUpperCase()"></span>
                           <div class="min-w-0">
                             <p class="font-semibold text-slate-800">
                               <span x-text="u.name"></span>
@@ -489,8 +882,9 @@
                       </td>
                       <td class="px-5 py-4">
                         <span class="text-xs font-bold px-2 py-0.5 rounded-full"
-                              :class="u.role==='admin' ? 'bg-brand-50 text-navy-700' : 'bg-orange-50 text-orange-600'"
+                              :class="roleBadge(u.role)"
                               x-text="(ROLES[u.role] || {}).label || u.role"></span>
+                        <p x-show="u.role==='opd'" class="mt-1 text-xs text-slate-500 max-w-[14rem]" x-text="opdName(u.opdId)"></p>
                       </td>
                       <td class="px-5 py-4">
                         <span class="text-xs font-bold px-2 py-0.5 rounded-full"
@@ -515,9 +909,10 @@
             <h2 class="font-extrabold text-navy-800">Hak Akses Peran</h2>
             <template x-for="(r, key) in ROLES" :key="key">
               <div class="flex gap-3">
-                <span class="w-9 h-9 shrink-0 rounded-full grid place-items-center text-white" :class="key==='admin' ? 'bg-navy-700' : 'bg-orange-500'">
+                <span class="w-9 h-9 shrink-0 rounded-full grid place-items-center text-white" :class="roleColor(key)">
                   <span x-show="key==='admin'"><i class="fa-solid fa-user-shield"></i></span>
                   <span x-show="key==='operator'"><i class="fa-solid fa-user-pen"></i></span>
+                  <span x-show="key==='opd'"><i class="fa-solid fa-building-columns"></i></span>
                 </span>
                 <div>
                   <p class="font-bold text-slate-800" x-text="r.label"></p>
@@ -538,14 +933,18 @@
             <div class="bg-navy-950 h-20"></div>
             <div class="px-6 pb-6 -mt-10">
               <span class="w-20 h-20 rounded-full border-4 border-white text-white grid place-items-center text-3xl font-extrabold"
-                    :class="user.role==='admin' ? 'bg-navy-700' : 'bg-orange-500'" x-text="user.name.charAt(0).toUpperCase()"></span>
+                    :class="roleColor(user.role)" x-text="user.name.charAt(0).toUpperCase()"></span>
               <h2 class="mt-3 text-xl font-extrabold text-slate-800" x-text="user.name"></h2>
               <p class="text-sm text-slate-500" x-text="'@' + user.username"></p>
               <div class="mt-3 flex flex-wrap gap-2">
-                <span class="text-xs font-bold px-2 py-0.5 rounded-full" :class="user.role==='admin' ? 'bg-brand-50 text-navy-700' : 'bg-orange-50 text-orange-600'" x-text="user.roleLabel"></span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full" :class="roleBadge(user.role)" x-text="user.roleLabel"></span>
                 <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Aktif</span>
               </div>
               <dl class="mt-5 divide-y divide-slate-100 text-sm">
+                <div x-show="user.opdName" class="py-2.5">
+                  <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">OPD</dt>
+                  <dd class="mt-0.5 text-slate-700 font-semibold" x-text="user.opdName"></dd>
+                </div>
                 <div class="py-2.5">
                   <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Hak akses</dt>
                   <dd class="mt-0.5 text-slate-700" x-text="(ROLES[user.role] || {}).desc"></dd>
@@ -651,7 +1050,7 @@
               <span class="w-12 h-12 rounded-full bg-orange-500 grid place-items-center text-xl"><i class="fa-solid fa-book-open"></i></span>
               <div class="flex-1 min-w-[14rem]">
                 <h2 class="text-xl font-extrabold">Panduan Panel Pengelola JDIH</h2>
-                <p class="text-sm text-white/70">Versi 1.0 (prototype) · diperbarui 26 November 2026 · Anda masuk sebagai <b class="text-white" x-text="user.roleLabel"></b></p>
+                <p class="text-sm text-white/70">Versi 1.0 (prototype) · diperbarui 30 November 2026 · Anda masuk sebagai <b class="text-white" x-text="user.roleLabel"></b></p>
               </div>
             </div>
 
@@ -768,7 +1167,8 @@
             :class="{ danger: 'bg-red-50 text-red-600', warning: 'bg-amber-50 text-amber-700', info: 'bg-brand-50 text-navy-700' }[confirm.tone]">
         <span x-show="confirm.tone==='danger'"><i class="fa-solid fa-trash"></i></span>
         <span x-show="confirm.tone==='warning'"><i class="fa-solid fa-triangle-exclamation"></i></span>
-        <span x-show="confirm.tone==='info'"><i class="fa-solid fa-right-from-bracket"></i></span>
+        <!-- x-for berkunci ikon: elemen dibuat ulang saat ikon berganti (Font Awesome JS mengganti <i> menjadi <svg>) -->
+        <template x-for="ic in (confirm.tone==='info' ? [confirm.icon || 'fa-solid fa-right-from-bracket'] : [])" :key="ic"><span><i :class="ic"></i></span></template>
       </span>
       <h2 class="mt-4 text-lg font-extrabold text-slate-800" x-text="confirm.title"></h2>
       <p class="mt-2 text-sm text-slate-500" x-text="confirm.message"></p>
@@ -803,13 +1203,17 @@
         menu: [
           { id: 'ringkasan',  label: 'Ringkasan',  icon: 'fa-solid fa-chart-simple', roles: ['admin', 'operator'] },
           { id: 'dokumen',    label: 'Dokumen',    icon: 'fa-solid fa-file-lines',   roles: ['admin', 'operator'] },
+          // Label menu Usulan menyesuaikan peran (lihat get menuLabel)
+          { id: 'usulan',     label: 'Usulan OPD', icon: 'fa-solid fa-file-signature', roles: ['admin', 'operator', 'opd'] },
+          { id: 'pesan',      label: 'Pesan Masuk', icon: 'fa-solid fa-envelope',    roles: ['admin', 'operator'] },
+          { id: 'opd',        label: 'OPD',        icon: 'fa-solid fa-building-columns', roles: ['admin'] },
           { id: 'kategori',   label: 'Kategori',   icon: 'fa-solid fa-folder-tree',  roles: ['admin'] },
           { id: 'pengguna',   label: 'Pengguna',   icon: 'fa-solid fa-users',        roles: ['admin'] },
           { id: 'pengaturan', label: 'Pengaturan', icon: 'fa-solid fa-gear',         roles: ['admin'] },
           // Tidak tampil di sidebar; dibuka dari dropdown profil
-          { id: 'profil',     label: 'Profil Saya', icon: 'fa-solid fa-id-badge',    roles: ['admin', 'operator'], hidden: true },
+          { id: 'profil',     label: 'Profil Saya', icon: 'fa-solid fa-id-badge',    roles: ['admin', 'operator', 'opd'], hidden: true },
           // Tidak tampil di sidebar; dibuka dari tautan footer
-          { id: 'dokumentasi', label: 'Dokumentasi', icon: 'fa-solid fa-book',       roles: ['admin', 'operator'], hidden: true },
+          { id: 'dokumentasi', label: 'Dokumentasi', icon: 'fa-solid fa-book',       roles: ['admin', 'operator', 'opd'], hidden: true },
         ],
         ROLES: JDIH.ROLES,
 
@@ -818,15 +1222,49 @@
         guide: [
           { id: 'memulai', title: 'Memulai', icon: 'fa-solid fa-flag',
             intro: 'Panel pengelola dipakai petugas untuk mengelola isi situs JDIH Kota Jayapura. Perubahan yang disimpan langsung tampil di situs publik.',
-            steps: ['Buka halaman Masuk lewat tautan "Masuk" di topbar situs atau "Login Petugas" di footer.',
+            steps: ['Buka halaman Masuk lewat tautan "Masuk" di topbar situs atau "Login Petugas & OPD" di footer.',
                     'Isi nama pengguna dan kata sandi yang diberikan admin, lalu klik Masuk.',
-                    'Menu di sidebar kiri menyesuaikan peran Anda (admin atau operator).'],
-            tips: ['Klik nama Anda di kanan atas untuk membuka Profil Saya, menyembunyikan sidebar, melihat situs, atau keluar.'] },
+                    'Menu di sidebar kiri menyesuaikan peran Anda (admin, operator, atau OPD). Akun OPD langsung membuka menu Usulan Saya.'],
+            tips: ['Klik nama Anda di kanan atas untuk membuka Profil Saya, melihat situs, atau keluar.',
+                   'Angka oranye di sidebar menunjukkan hal yang perlu ditindaklanjuti: usulan menunggu verifikasi, usulan perlu revisi, atau pesan belum dibaca.'] },
           { id: 'peran', title: 'Peran & Hak Akses', icon: 'fa-solid fa-user-shield',
             intro: 'Setiap akun memiliki satu peran yang menentukan menu yang bisa dibuka.',
-            items: [['Admin', 'Akses penuh: Ringkasan, Dokumen, Kategori, Pengguna, Pengaturan, Profil, dan Dokumentasi.'],
-                    ['Operator', 'Operator dinas: Ringkasan, Dokumen (tambah, ubah, hapus), Profil, dan Dokumentasi.']] },
-          { id: 'dokumen', title: 'Mengelola Dokumen', icon: 'fa-solid fa-file-lines', open: 'dokumen',
+            items: [['Admin', 'Akses penuh: Ringkasan, Dokumen, Usulan OPD, Pesan Masuk, OPD, Kategori, Pengguna, Pengaturan, Profil, dan Dokumentasi.'],
+                    ['Operator', 'Petugas Bagian Hukum: Ringkasan, Dokumen, verifikasi Usulan OPD, Pesan Masuk, Profil, dan Dokumentasi.'],
+                    ['OPD', 'Akun Organisasi Perangkat Daerah terdaftar: Usulan Saya (menyusun dan mengajukan draf produk hukum), Profil, dan Dokumentasi. Hanya melihat usulan milik OPD-nya.']] },
+          { id: 'usulan', title: 'Mengajukan Usulan (OPD)', icon: 'fa-solid fa-file-signature', open: 'usulan',
+            intro: 'Setiap OPD terdaftar dapat menyusun draf produk hukum (Perda, Perwali, Keputusan Walikota, Surat Edaran) dan mengajukannya ke Bagian Hukum.',
+            steps: ['Buka menu Usulan Saya, lalu klik Buat Usulan.',
+                    'Pilih jenis produk hukum, isi judul rancangan serta latar belakang, lalu pilih berkas draf (Word/PDF).',
+                    'Klik Simpan Draf untuk menyimpan dulu, atau Simpan & Ajukan untuk langsung mengirim ke Bagian Hukum.',
+                    'Saat diajukan, sistem memberi nomor registrasi (USL-tahun-urut). Draf tidak bisa diubah selama diproses.',
+                    'Bila status menjadi Perlu Revisi, baca catatan di Riwayat Proses, klik Ubah Draf, perbaiki, lalu ajukan kembali.'],
+            items: [['Draf', 'Masih disusun OPD; belum terlihat oleh Bagian Hukum maupun publik.'],
+                    ['Diajukan', 'Menunggu verifikasi Bagian Hukum.'],
+                    ['Dalam Pembahasan', 'Sedang dibahas dan diharmonisasi.'],
+                    ['Perlu Revisi', 'Dikembalikan ke OPD untuk diperbaiki.'],
+                    ['Ditetapkan / Ditolak', 'Proses selesai. Usulan yang ditetapkan diterbitkan di menu Produk Hukum.']],
+            tips: ['Usulan yang sudah diajukan beserta riwayat dan catatannya dapat dipantau publik di halaman Usulan situs.',
+                   'Hanya draf yang belum pernah diajukan yang bisa dihapus.'] },
+          { id: 'verifikasi', title: 'Memverifikasi Usulan OPD', icon: 'fa-solid fa-gavel', open: 'usulan', roles: ['admin', 'operator'],
+            steps: ['Buka menu Usulan OPD. Klik kartu status atau gunakan filter untuk menyaring usulan.',
+                    'Klik judul usulan untuk membuka detail, berkas draf, dan riwayat prosesnya.',
+                    'Pada panel Tindak Lanjut, pilih Dalam Pembahasan, Perlu Revisi, Ditetapkan, atau Ditolak, isi catatan, lalu klik Simpan Tindak Lanjut.',
+                    'Untuk usulan yang Ditetapkan, klik Terbitkan ke Produk Hukum. Formulir dokumen terisi otomatis; lengkapi nomor, tanggal penetapan, dan PDF final, lalu Simpan.'],
+            tips: ['Catatan wajib diisi untuk Perlu Revisi dan Ditolak, dan dapat dibaca OPD serta publik.',
+                   'Draf yang belum diajukan OPD tidak tampil di daftar petugas.'] },
+          { id: 'pesan', title: 'Pesan Masuk', icon: 'fa-solid fa-envelope', open: 'pesan', roles: ['admin', 'operator'],
+            intro: 'Pesan yang dikirim pengunjung lewat halaman Kontak masuk ke menu ini.',
+            steps: ['Klik pesan untuk membaca isinya; pesan otomatis ditandai sudah dibaca.',
+                    'Klik Balas via Email untuk membalas dengan aplikasi email Anda.',
+                    'Gunakan Tandai belum dibaca atau Hapus bila perlu.'] },
+          { id: 'opd', title: 'Mengelola OPD', icon: 'fa-solid fa-building-columns', adminOnly: true, open: 'opd',
+            intro: 'Daftar OPD terdaftar tampil di halaman Usulan situs dan dipakai untuk akun OPD.',
+            steps: ['Daftarkan OPD dengan mengisi Kode/Singkatan dan Nama OPD.',
+                    'Klik ikon tambah pengguna pada baris OPD untuk membuat akun login OPD tersebut (peran dan OPD terisi otomatis).',
+                    'Ubah nama dengan ikon pensil, lalu tekan Enter atau ikon centang.'],
+            tips: ['OPD yang masih memiliki akun atau usulan tidak bisa dihapus.'] },
+          { id: 'dokumen', title: 'Mengelola Dokumen', icon: 'fa-solid fa-file-lines', open: 'dokumen', roles: ['admin', 'operator'],
             steps: ['Buka menu Dokumen, lalu klik Tambah Dokumen.',
                     'Isi kolom bertanda * (kategori, status, tanggal penetapan, judul), lalu lengkapi nomor, ringkasan, sumber, dan subjek.',
                     'Pilih berkas PDF dokumen.',
@@ -836,14 +1274,14 @@
                    'Status Berlaku, Diubah, atau Dicabut tampil sebagai label di situs publik.',
                    'Bila menekan Batal setelah mengubah isian, sistem meminta konfirmasi agar perubahan tidak hilang tanpa sengaja.'] },
           { id: 'kategori', title: 'Mengelola Kategori', icon: 'fa-solid fa-folder-tree', adminOnly: true, open: 'kategori',
-            intro: 'Kategori tampil sebagai menu navigasi utama situs publik.',
+            intro: 'Kategori tampil sebagai submenu Produk Hukum di navigasi situs publik.',
             steps: ['Tambah kategori dengan mengisi Kode (huruf kapital) dan Nama Kategori.',
                     'Ubah nama dengan ikon pensil, lalu tekan Enter atau ikon centang.',
-                    'Atur urutan menu situs dengan tombol panah naik/turun.'],
+                    'Atur urutan submenu Produk Hukum dengan tombol panah naik/turun.'],
             tips: ['Kategori yang masih berisi dokumen tidak bisa dihapus. Pindahkan atau hapus dokumennya terlebih dahulu.'] },
           { id: 'pengguna', title: 'Mengelola Pengguna', icon: 'fa-solid fa-users', adminOnly: true, open: 'pengguna',
             steps: ['Buka menu Pengguna, lalu klik Tambah Pengguna.',
-                    'Isi nama lengkap, nama pengguna (huruf kecil), kata sandi minimal 6 karakter, dan pilih peran.',
+                    'Isi nama lengkap, nama pengguna (huruf kecil), kata sandi minimal 6 karakter, dan pilih peran. Untuk peran OPD, pilih juga OPD-nya.',
                     'Klik Simpan. Berikan nama pengguna dan kata sandi kepada petugas yang bersangkutan.',
                     'Untuk menonaktifkan akun tanpa menghapusnya, ubah pengguna lalu hapus centang "Akun aktif".'],
             tips: ['Anda tidak bisa menghapus, menurunkan peran, atau menonaktifkan akun sendiri.',
@@ -854,12 +1292,12 @@
                     'Ubah nama lengkap pada Data Profil, lalu klik Simpan Profil.',
                     'Untuk mengganti kata sandi, isi kata sandi lama, kata sandi baru, dan ulangi kata sandi baru, lalu konfirmasi.'] },
           { id: 'pengaturan', title: 'Pengaturan & Cadangan Data', icon: 'fa-solid fa-gear', adminOnly: true, open: 'pengaturan',
-            items: [['Informasi Kontak', 'Telepon, email, dan alamat yang tampil di topbar dan footer situs publik.'],
-                    ['Unduh Cadangan (JSON)', 'Menyimpan salinan seluruh data (dokumen, kategori, pengguna, pengaturan) ke komputer.'],
+            items: [['Informasi Kontak', 'Telepon, email, dan alamat yang tampil di topbar, footer, dan halaman Kontak situs publik.'],
+                    ['Unduh Cadangan (JSON)', 'Menyimpan salinan seluruh data (dokumen, usulan, OPD, pesan, kategori, pengguna, pengaturan) ke komputer.'],
                     ['Kembalikan Data Contoh', 'Menghapus semua perubahan dan memuat ulang data awal. Gunakan dengan hati-hati.']] },
           { id: 'tampilan', title: 'Tampilan Panel', icon: 'fa-solid fa-display',
             items: [['Mode terang/gelap', 'Klik ikon bulan/matahari di kanan atas. Pilihan diingat di browser ini.'],
-                    ['Sembunyikan sidebar', 'Klik tombol ☰ atau pilih Sembunyikan Sidebar di menu profil. Di desktop sidebar menjadi lajur ikon.'],
+                    ['Sembunyikan sidebar', 'Klik tombol ☰ di kiri atas. Di desktop sidebar menjadi lajur ikon.'],
                     ['Ponsel', 'Sidebar tampil sebagai panel geser yang dibuka dengan tombol ☰.']] },
           { id: 'faq', title: 'Pertanyaan Umum', icon: 'fa-solid fa-circle-question',
             items: [['Apakah perubahan langsung tampil di situs?', 'Ya. Setelah disimpan, perubahan langsung tampil di halaman publik.'],
@@ -868,8 +1306,10 @@
         ],
         get guideFiltered() {
           const q = this.guideQuery.toLowerCase().trim();
-          if (!q) return this.guide;
-          return this.guide.filter((g) => [g.title, g.intro, ...(g.steps || []), ...(g.tips || []), ...(g.items || []).flat()]
+          // roles: panduan khusus peran tertentu; panduan khusus admin tidak ditampilkan ke akun OPD
+          const mine = this.guide.filter((g) => (!g.roles || g.roles.includes(this.user.role)) && !(g.adminOnly && this.isOpd));
+          if (!q) return mine;
+          return mine.filter((g) => [g.title, g.intro, ...(g.steps || []), ...(g.tips || []), ...(g.items || []).flat()]
             .join(' ').toLowerCase().includes(q));
         },
 
@@ -882,10 +1322,18 @@
         userEditing: false, userForm: {}, showPw: false,
         // profil saya
         profileForm: { name: '' }, pwForm: { current: '', next: '', confirm: '' }, showPwProfile: false,
+        // usulan
+        usulanView: 'list', usulanId: null, usulanForm: {}, usulanSnap: '',
+        uQuery: '', uStatus: '', uType: '', uOpd: '',
+        review: { status: '', note: '' },
+        // pesan masuk
+        msgFilter: '', msgOpen: null,
+        // OPD
+        newOpd: { code: '', name: '' }, editOpd: null, editOpdName: '',
         // pengaturan
         settings: {},
         // ui
-        confirm: { open: false, title: '', message: '', okLabel: 'Hapus', tone: 'danger', onOk: () => {} },
+        confirm: { open: false, title: '', message: '', okLabel: 'Hapus', tone: 'danger', icon: '', onOk: () => {} },
         docSnap: '', userSnap: '', // isi formulir saat dibuka, untuk mendeteksi perubahan
         toast: { show: false, msg: '', error: false, t: null },
 
@@ -893,10 +1341,12 @@
           this.settings = { ...this.db.settings };
           const fromHash = () => {
             const h = location.hash.slice(1);
-            if (this.menu.some((m) => m.id === h) && !this.can(h)) this.notify('Menu ini khusus admin.', true);
-            this.tab = this.can(h) ? h : 'ringkasan';
+            if (this.menu.some((m) => m.id === h) && !this.can(h)) this.notify('Menu ini tidak tersedia untuk peran Anda.', true);
+            this.tab = this.can(h) ? h : this.sidebarMenu[0].id; // OPD: halaman awal = Usulan
             if (this.tab === 'profil') this.resetProfileForms();
           };
+          // Label menu Usulan untuk akun OPD
+          if (this.isOpd) this.menu.find((m) => m.id === 'usulan').label = 'Usulan Saya';
           fromHash();
           window.addEventListener('hashchange', fromHash);
           ['docQuery', 'docType', 'docStatus', 'docPerPage'].forEach((k) => this.$watch(k, () => { this.docPage = 1; }));
@@ -907,6 +1357,22 @@
         get sidebarMenu() { return this.visibleMenu.filter((m) => !m.hidden); },
         can(tabId) { return this.visibleMenu.some((m) => m.id === tabId); },
         get isAdmin() { return this.user.role === 'admin'; },
+        get isOpd() { return this.user.role === 'opd'; },
+        roleColor(role) { return { admin: 'bg-navy-700', operator: 'bg-orange-500', opd: 'bg-emerald-600' }[role] || 'bg-slate-500'; },
+        roleBadge(role) { return { admin: 'bg-brand-50 text-navy-700', operator: 'bg-orange-50 text-orange-600', opd: 'bg-emerald-50 text-emerald-700' }[role] || 'bg-slate-100'; },
+        // Angka di sidebar: usulan menunggu (petugas) / perlu revisi (OPD), pesan belum dibaca
+        badge(id) {
+          if (id === 'usulan') return this.isOpd ? this.usulanScope.filter((u) => u.status === 'Perlu Revisi').length : this.pendingUsulan.length;
+          if (id === 'pesan') return this.unreadCount;
+          return 0;
+        },
+        badgeTitle(id) {
+          if (id === 'usulan') return this.isOpd ? 'Usulan perlu revisi' : 'Usulan menunggu verifikasi';
+          return id === 'pesan' ? 'Pesan belum dibaca' : '';
+        },
+        opdName(id) { return (this.db.opds.find((o) => o.id === id) || {}).name || '-'; },
+        catName(code) { return (this.db.categories.find((c) => c.code === code) || {}).name || code; },
+        docExists(id) { return !!id && this.db.docs.some((d) => d.id === id); },
 
         // ---------- umum ----------
         persist(msg) {
@@ -919,8 +1385,9 @@
           this.toast.t = setTimeout(() => { this.toast.show = false; }, 3000);
         },
         // Semua konfirmasi memakai modal. tone: danger (hapus) | warning (buang perubahan/reset) | info (keluar)
-        ask(title, message, onOk, okLabel = 'Hapus', tone = 'danger') {
-          this.confirm = { open: true, title, message, onOk, okLabel, tone };
+        // icon (opsional, hanya untuk tone info): kelas Font Awesome, bawaan ikon keluar
+        ask(title, message, onOk, okLabel = 'Hapus', tone = 'danger', icon = '') {
+          this.confirm = { open: true, title, message, onOk, okLabel, tone, icon };
           this.$nextTick(() => this.$refs.confirmCancel && this.$refs.confirmCancel.focus());
         },
         // Tutup formulir; bila ada perubahan yang belum disimpan, minta konfirmasi dulu
@@ -954,7 +1421,7 @@
             { label: 'Total Dokumen',   value: docs.length, icon: 'fa-solid fa-file-lines' },
             { label: 'Total Unduhan',   value: docs.reduce((n, d) => n + (Number(d.downloads) || 0), 0), icon: 'fa-solid fa-download' },
             { label: 'Masih Berlaku',   value: docs.filter((d) => d.status === 'Berlaku').length, icon: 'fa-solid fa-circle-check' },
-            { label: 'Kategori',        value: this.db.categories.length, icon: 'fa-solid fa-folder-tree' },
+            { label: 'Usulan Menunggu', value: this.pendingUsulan.length, icon: 'fa-solid fa-file-signature' },
           ];
         },
         get categoryStats() {
@@ -995,15 +1462,20 @@
           // Simulasi unggah: hanya nama berkas yang dicatat; path PDF asli tidak ditimpa
           if (doc.uploadName) { doc.file = doc.uploadName; doc.fileSize = 0; }
           delete doc.uploadName;
-          if (doc.id) {
-            const i = this.db.docs.findIndex((d) => d.id === doc.id);
-            this.db.docs.splice(i, 1, doc);
-            this.persist('Dokumen berhasil diperbarui.');
-          } else {
+          const fromUsulan = doc.fromUsulan;
+          delete doc.fromUsulan;
+          const isNew = !doc.id;
+          if (isNew) {
             doc.id = JDIH.uid();
             this.db.docs.unshift(doc);
-            this.persist('Dokumen berhasil ditambahkan.');
+          } else {
+            const i = this.db.docs.findIndex((d) => d.id === doc.id);
+            this.db.docs.splice(i, 1, doc);
           }
+          // Dokumen hasil penerbitan usulan: tautkan ke usulannya
+          const u = fromUsulan && this.usulanById(fromUsulan);
+          if (u) { u.docId = doc.id; u.updatedAt = JDIH.nowWit().slice(0, 10); }
+          this.persist(u ? 'Produk hukum diterbitkan dari usulan ' + u.no + '.' : isNew ? 'Dokumen berhasil ditambahkan.' : 'Dokumen berhasil diperbarui.');
           this.docEditing = false;
         },
         confirmDeleteDoc(doc) {
@@ -1012,6 +1484,168 @@
             this.docPage = Math.min(this.docPage, this.docPages);
             this.persist('Dokumen dihapus.');
           });
+        },
+
+        // ---------- usulan produk hukum ----------
+        uInfo(s) { return JDIH.USULAN_STATUS_INFO[s] || {}; },
+        usulanById(id) { return this.db.usulan.find((u) => u.id === id); },
+        get usulanCur() { return this.usulanById(this.usulanId); },
+        // Monografi bukan rancangan peraturan, jadi tidak bisa diusulkan
+        get usulanCategories() { return this.db.categories.filter((c) => c.code !== 'MONO'); },
+        // OPD: hanya usulan OPD-nya (termasuk draf); petugas: semua yang sudah diajukan (draf OPD tidak terlihat)
+        get usulanScope() {
+          return this.isOpd ? this.db.usulan.filter((u) => u.opdId === this.user.opdId)
+                            : this.db.usulan.filter((u) => u.status !== 'Draf');
+        },
+        get usulanStatusOptions() { return JDIH.USULAN_STATUSES.filter((s) => this.isOpd || s !== 'Draf'); },
+        get pendingUsulan() {
+          return this.db.usulan.filter((u) => u.status === 'Diajukan').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        },
+        get usulanFiltered() {
+          const q = this.uQuery.toLowerCase().trim();
+          return this.usulanScope
+            .filter((u) => (!this.uStatus || u.status === this.uStatus) && (!this.uType || u.type === this.uType) &&
+                           (!this.uOpd || u.opdId === this.uOpd) && (!q || [u.no, u.title, u.desc].join(' ').toLowerCase().includes(q)))
+            .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+        },
+        // Pilihan tindak lanjut petugas, tergantung status sekarang
+        get reviewOptions() {
+          const cur = this.usulanCur ? this.usulanCur.status : '';
+          return ['Dalam Pembahasan', 'Perlu Revisi', 'Ditetapkan', 'Ditolak'].filter((s) => s !== cur);
+        },
+        canEditUsulan(u) { return this.isOpd && u.opdId === this.user.opdId && ['Draf', 'Perlu Revisi'].includes(u.status); },
+        addHistory(u, status, note) {
+          const at = JDIH.nowWit();
+          u.history.push({ at, status, by: this.user.name, note: (note || '').trim() });
+          u.status = status;
+          u.updatedAt = at.slice(0, 10);
+        },
+        openUsulan(u) {
+          this.usulanId = u.id;
+          this.review = { status: '', note: '' };
+          this.usulanView = 'detail';
+          window.scrollTo({ top: 0 });
+        },
+        openUsulanForm(u) {
+          if (this.isOpd && !this.user.opdId) return this.notify('Akun Anda belum terhubung ke OPD. Hubungi admin.', true);
+          this.usulanForm = u ? { id: u.id, type: u.type, title: u.title, desc: u.desc, file: u.file, uploadName: '', note: '' }
+                              : { id: '', type: this.uType || (this.usulanCategories[0] || {}).code || '', title: '', desc: '', file: '', uploadName: '', note: '' };
+          this.usulanSnap = JSON.stringify(this.usulanForm);
+          this.usulanView = 'form';
+          window.scrollTo({ top: 0 });
+        },
+        cancelUsulanForm() {
+          const back = this.usulanForm.id ? 'detail' : 'list';
+          this.leaveForm(JSON.stringify(this.usulanForm) !== this.usulanSnap, () => { this.usulanView = back; });
+        },
+        // submit=true: simpan lalu langsung ajukan ke Bagian Hukum
+        saveUsulan(submit) {
+          const f = this.usulanForm;
+          if (!f.type || !f.title.trim() || !f.desc.trim()) return this.notify('Lengkapi kolom bertanda *.', true);
+          const save = () => {
+            const today = JDIH.nowWit().slice(0, 10);
+            let u = f.id && this.usulanById(f.id);
+            if (!u) {
+              u = { id: JDIH.uid(), no: '', opdId: this.user.opdId, type: f.type, title: '', desc: '', file: '', status: 'Draf',
+                    createdAt: today, updatedAt: today, docId: '', history: [] };
+              this.addHistory(u, 'Draf', '');
+              this.db.usulan.unshift(u);
+            }
+            Object.assign(u, { type: f.type, title: f.title.trim(), desc: f.desc.trim(), updatedAt: today });
+            if (f.uploadName) u.file = f.uploadName; // simulasi unggah: hanya nama berkas
+            if (submit) this.submitUsulan(u, f.note);
+            this.persist(submit ? `Usulan diajukan dengan nomor ${u.no}.` : 'Draf usulan disimpan.');
+            this.usulanId = u.id;
+            this.usulanView = 'detail';
+          };
+          if (!submit) return save();
+          this.ask('Ajukan usulan?', 'Setelah diajukan, draf tidak bisa diubah sampai Bagian Hukum memberi tindak lanjut.', save, 'Ajukan', 'info', 'fa-solid fa-paper-plane');
+        },
+        submitUsulan(u, note) {
+          if (!u.no) u.no = JDIH.nextUsulanNo(this.db.usulan);
+          this.addHistory(u, 'Diajukan', note);
+        },
+        confirmSubmitUsulan(u) {
+          this.ask('Ajukan usulan?', u.title, () => {
+            this.submitUsulan(u, '');
+            this.persist(`Usulan diajukan dengan nomor ${u.no}.`);
+          }, 'Ajukan', 'info', 'fa-solid fa-paper-plane');
+        },
+        confirmDeleteUsulan(u) {
+          this.ask('Hapus draf usulan?', u.title, () => {
+            this.db.usulan = this.db.usulan.filter((x) => x.id !== u.id);
+            this.usulanView = 'list';
+            this.persist('Draf usulan dihapus.');
+          });
+        },
+        confirmReview() {
+          const u = this.usulanCur, r = this.review;
+          if (!u) return;
+          if (!r.status) return this.notify('Pilih tindak lanjut terlebih dahulu.', true);
+          if (['Perlu Revisi', 'Ditolak'].includes(r.status) && !r.note.trim()) return this.notify('Catatan wajib diisi untuk status ' + r.status + '.', true);
+          this.ask(`Ubah status menjadi "${r.status}"?`, u.title, () => {
+            this.addHistory(u, r.status, r.note);
+            this.persist('Tindak lanjut disimpan.');
+            this.review = { status: '', note: '' };
+          }, 'Simpan', r.status === 'Ditolak' ? 'warning' : 'info', 'fa-solid fa-gavel');
+        },
+        // Buka formulir dokumen yang sudah terisi dari usulan yang ditetapkan
+        publishUsulan(u) {
+          const form = { ...emptyDoc(u.type), title: u.title.replace(/^Rancangan\s+/i, ''), desc: u.desc, fromUsulan: u.id };
+          this.form = form;
+          this.docSnap = JSON.stringify(form);
+          this.docEditing = true;
+          location.hash = '#dokumen';
+          this.tab = 'dokumen';
+          window.scrollTo({ top: 0 });
+        },
+
+        // ---------- pesan masuk ----------
+        get unreadCount() { return this.db.messages.filter((m) => !m.read).length; },
+        get messagesFiltered() {
+          return [...this.db.messages].filter((m) => !this.msgFilter || !m.read).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+        },
+        toggleMessage(m) {
+          this.msgOpen = this.msgOpen === m.id ? null : m.id;
+          if (this.msgOpen && !m.read) { m.read = true; JDIH.save(this.db); }
+        },
+        confirmDeleteMessage(m) {
+          this.ask('Hapus pesan?', `${m.subject} — ${m.name}`, () => {
+            this.db.messages = this.db.messages.filter((x) => x.id !== m.id);
+            this.persist('Pesan dihapus.');
+          });
+        },
+
+        // ---------- OPD ----------
+        opdUsers(id) { return this.db.users.filter((u) => u.role === 'opd' && u.opdId === id); },
+        addOpd() {
+          const code = this.newOpd.code.trim(), name = this.newOpd.name.trim();
+          if (!code || !name) return;
+          if (this.db.opds.some((o) => o.code === code)) return this.notify(`Kode ${code} sudah dipakai.`, true);
+          this.db.opds.push({ id: 'opd-' + code.toLowerCase(), code, name });
+          this.newOpd = { code: '', name: '' };
+          this.persist('OPD didaftarkan.');
+        },
+        saveOpdName(o) {
+          const name = this.editOpdName.trim();
+          if (!name) return this.notify('Nama OPD tidak boleh kosong.', true);
+          o.name = name;
+          this.editOpd = null;
+          this.persist('Nama OPD diperbarui.');
+          this.user = JDIH.currentUser() || this.user;
+        },
+        confirmDeleteOpd(o) {
+          const nu = this.opdUsers(o.id).length, nq = this.db.usulan.filter((u) => u.opdId === o.id).length;
+          if (nu || nq) return this.notify(`Tidak bisa dihapus: masih ada ${nu} akun dan ${nq} usulan milik OPD ini.`, true);
+          this.ask('Hapus OPD?', o.name, () => {
+            this.db.opds = this.db.opds.filter((x) => x.id !== o.id);
+            this.persist('OPD dihapus.');
+          });
+        },
+        newOpdAccount(o) {
+          location.hash = '#pengguna';
+          this.tab = 'pengguna';
+          this.openUserForm(null, { role: 'opd', opdId: o.id, name: 'Admin ' + o.code, username: o.code.toLowerCase() });
         },
 
         // ---------- kategori ----------
@@ -1080,9 +1714,11 @@
 
         // ---------- pengguna ----------
         activeAdmins(users) { return users.filter((u) => u.role === 'admin' && u.active).length; },
-        openUserForm(u) {
+        // preset: isian awal untuk akun baru (mis. dari menu OPD)
+        openUserForm(u, preset = {}) {
           this.showPw = false;
-          this.userForm = u ? { ...u, password: '' } : { id: '', name: '', username: '', password: '', role: 'operator', active: true };
+          this.userForm = u ? { opdId: '', ...u, password: '' }
+                            : { id: '', name: '', username: '', password: '', role: 'operator', opdId: '', active: true, ...preset };
           this.userSnap = JSON.stringify(this.userForm);
           this.userEditing = true;
           window.scrollTo({ top: 0 });
@@ -1095,12 +1731,14 @@
           if (this.db.users.some((u) => u.username === username && u.id !== f.id)) return this.notify(`Nama pengguna "${username}" sudah dipakai.`, true);
           if (!f.id && f.password.length < 6) return this.notify('Kata sandi minimal 6 karakter.', true);
           if (f.id && f.password && f.password.length < 6) return this.notify('Kata sandi baru minimal 6 karakter.', true);
+          if (f.role === 'opd' && !this.db.opds.some((o) => o.id === f.opdId)) return this.notify('Pilih OPD untuk akun OPD.', true);
           const self = f.id === this.user.id;
           if (self && (f.role !== 'admin' || !f.active)) return this.notify('Anda tidak bisa menurunkan peran atau menonaktifkan akun sendiri.', true);
 
           const old = this.db.users.find((u) => u.id === f.id);
           const user = { id: f.id || 'u' + Date.now().toString(36), name, username, role: f.role, active: !!f.active,
                          password: f.password || (old ? old.password : '') };
+          if (f.role === 'opd') user.opdId = f.opdId;
           const next = old ? this.db.users.map((u) => (u.id === user.id ? user : u)) : [...this.db.users, user];
           if (!this.activeAdmins(next)) return this.notify('Harus ada minimal satu admin aktif.', true);
           this.db.users = next;
@@ -1129,7 +1767,7 @@
           setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         },
         confirmReset() {
-          this.ask('Kembalikan data contoh?', 'Semua perubahan dokumen, kategori, dan pengaturan akan hilang.', () => {
+          this.ask('Kembalikan data contoh?', 'Semua perubahan dokumen, usulan, OPD, pesan, kategori, pengguna, dan pengaturan akan hilang.', () => {
             this.db = JDIH.reset();
             if (!JDIH.currentUser()) { location.href = 'login.html'; return; } // akun yang dipakai tidak ada di data contoh
             this.settings = { ...this.db.settings };
