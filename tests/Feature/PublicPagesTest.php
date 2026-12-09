@@ -35,6 +35,18 @@ class PublicPagesTest extends TestCase
         $this->get(route('home'))->assertOk()->assertDontSee('>Masuk<', false)->assertSee('Masuk Petugas');
     }
 
+    public function test_login_page_hides_demo_accounts_unless_enabled(): void
+    {
+        config(['jdih.show_demo_accounts' => false]);
+        $this->get(route('login'))->assertOk()->assertDontSee('Akun bawaan');
+
+        config(['jdih.show_demo_accounts' => true]);
+        $this->get(route('login'))->assertOk()->assertSee('Akun bawaan');
+
+        $this->app['env'] = 'production';
+        $this->get(route('login'))->assertOk()->assertDontSee('Akun bawaan');
+    }
+
     public function test_download_counts_and_serves_pdf(): void
     {
         Storage::fake('public');

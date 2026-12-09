@@ -106,7 +106,7 @@ Teknologi: Laravel 12, SQLite, Vite 7, Tailwind CSS 4, Alpine.js 3, Font Awesome
 
 ## Catatan tayang (produksi)
 
-- `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://jdih.jayapurakota.go.id`, sandi awal kuat.
+- `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://jdih.jayapurakota.go.id`, `JDIH_SHOW_DEMO_ACCOUNTS=false`, sandi awal kuat.
 - `php artisan migrate --seed --force`, `php artisan storage:link`, `npm ci && npm run build`,
   `php artisan optimize`.
 - Folder `storage/` dan `bootstrap/cache/` harus dapat ditulis server web; `upload_max_filesize` dan
@@ -128,6 +128,9 @@ git commit -m "message"
 git push origin main
 
 git pull origin main
+npm run build
+php artisan optimize:clear
+php artisan optimize
 
 
 git config --global user.email "janzenfaidiban@gmail.com"

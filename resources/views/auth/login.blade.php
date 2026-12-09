@@ -69,9 +69,9 @@
                     </button>
                 </form>
 
-                @if (app()->isLocal())
+                @if (config('jdih.show_demo_accounts') && ! app()->isProduction())
                     <div class="mt-6 rounded border border-dashed border-amber-300 bg-amber-50 text-amber-800 text-xs px-4 py-3">
-                        <p class="font-bold"><i class="fa-solid fa-flask mr-1"></i>Akun bawaan (hanya tampil di lingkungan lokal)</p>
+                        <p class="font-bold"><i class="fa-solid fa-flask mr-1"></i>Akun bawaan (hanya untuk pengembangan)</p>
                         <p class="mt-1">admin / {{ config('jdih.seed_admin_password') }} &middot; operator / {{ config('jdih.seed_operator_password') }}</p>
                     </div>
                 @endif

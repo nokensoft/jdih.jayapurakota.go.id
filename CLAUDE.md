@@ -60,7 +60,7 @@ jdih.jayapurakota.go.id/   # folder ini
   (actor = nama petugas atau nama OPD). Ditetapkan → "Terbitkan ke Produk Hukum" → `admin.documents.create?usulan=ID`
   (terisi otomatis; saat disimpan `document_id` ditautkan). Usulan final tidak bisa diubah.
 - Tombol "Masuk" sengaja **tidak** ada di topbar (login `/masuk` lewat tautan teks "Masuk Petugas" di baris bawah footer, kanan "Status Sistem"; saat login menjadi "Dasbor"); "Dasbor" hanya bila login.
-  Di halaman login, petunjuk akun awal hanya tampil saat `APP_ENV=local`.
+  Petunjuk akun bawaan di halaman login hanya tampil bila `JDIH_SHOW_DEMO_ACCOUNTS=true` dan `APP_ENV` bukan `production`.
 - **Konvensi UI panel admin:** formulir tambah/ubah = halaman tersendiri di dalam menu (ada "Kembali ke daftar"), **bukan modal**
   (kategori & OPD boleh ubah sebaris). Modal hanya konfirmasi lewat atribut `data-confirm` (+ `data-confirm-message`,
   `data-confirm-tone` = `danger` hapus | `warning` buang perubahan/reset/tolak | `info` keluar/tindak lanjut, `data-confirm-label`,
