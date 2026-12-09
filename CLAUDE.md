@@ -98,6 +98,8 @@ jdih.jayapurakota.go.id/   # folder ini
 
 - **Presentasi** (`03-presentasi/presentasi-fitur-utama.html`): 13 slide 1280×720 px (termasuk paket pengembangan 25/50/100/300 jt) berposisi absolut, Calibri,
   tanpa gradien — dipetakan 1:1 ke pptxgenjs `LAYOUT_WIDE` (inci = px/96, pt = px×0,75). Belum ada file .pptx.
+- **Laporan hasil kerja** (`04-laporan/laporan-hasil-kerja-fitur-utama.html` + PDF): 5 slide tangkapan layar fitur utama versi
+  Laravel, format sama dengan presentasi 03. Tangkapan layar di `04-laporan/aset/` (data seed, 1280×800, tanpa info akun bawaan).
 
 - **Pagu**: Rp 25.000.000 (termasuk PPN), kode rekening 5.1.02.03.002.00410 — Belanja Pemeliharaan
   Komputer-Peralatan Jaringan, sumber dana DAU, "Pemeliharaan Website, Spesifikasi: Website Dinas", 1 Alat/Tahun.

@@ -29,12 +29,12 @@
               @submit="if (!q.trim()) $refs.q.disabled = true; if (!cat) $refs.cat.disabled = true">
             <div class="flex flex-col md:flex-row gap-3">
                 <label class="flex-1 flex items-center border border-slate-200 rounded-md focus-within:border-navy-700">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 pl-4 pr-3"></i>
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 ml-4 mr-3 shrink-0 pointer-events-none"></i>
                     <input x-ref="q" x-model="q" @input="refresh()" name="q" type="search" placeholder="Cari nomor, tahun, atau judul peraturan..." aria-label="Kata kunci"
                            class="flex-1 min-w-0 py-3.5 pr-4 text-slate-700 border-0 bg-transparent focus:outline-none">
                 </label>
                 <label class="relative flex items-center border border-slate-200 rounded-md focus-within:border-navy-700 md:w-64">
-                    <i class="fa-solid fa-folder-tree text-slate-400 pl-4 pr-1 pointer-events-none"></i>
+                    <i class="fa-solid fa-folder-tree text-slate-400 ml-4 mr-1 shrink-0 pointer-events-none"></i>
                     <select x-ref="cat" x-model="cat" @change="refresh()" name="kategori" aria-label="Kategori"
                             class="flex-1 min-w-0 appearance-none py-3.5 pl-2 pr-10 text-slate-700 border-0 bg-transparent focus:outline-none">
                         <option value="">Semua Kategori ({{ angka($total) }})</option>

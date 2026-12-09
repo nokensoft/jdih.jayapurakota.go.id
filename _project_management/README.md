@@ -8,6 +8,7 @@ Dokumen administrasi proyek Nokensoft. Folder diberi nomor sesuai urutan alur ke
 | `01-anggaran/` | Pagu anggaran Rp 25.000.000 dan perhitungan pajak dari dinas |
 | `02-penawaran/` | RAB Penawaran (DRAFT v.1.0) dalam format .docx dan .pdf |
 | `03-presentasi/` | Presentasi fitur utama website (HTML siap export ke PPTX) dan tangkapan layarnya |
+| `04-laporan/` | Laporan hasil kerja: 5 slide tangkapan layar fitur utama versi Laravel (HTML + PDF) |
 
 ## Konvensi
 
