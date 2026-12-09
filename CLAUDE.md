@@ -1,100 +1,98 @@
 # JDIH Kota Jayapura — Nokensoft
 
-Proyek Nokensoft untuk **pemeliharaan & pembaruan website JDIH Kota Jayapura** (https://jdih.jayapurakota.go.id/).
+Proyek Nokensoft untuk **pemeliharaan & pembaruan website JDIH Kota Jayapura** — aplikasi Laravel 12 (prototype HTML lama di `_backup/prototype/`) (https://jdih.jayapurakota.go.id/).
 Bahasa komunikasi dan konten: **Bahasa Indonesia**.
 
-## Struktur
+## Struktur (Laravel 12)
 
 ```
 jdih.jayapurakota.go.id/   # folder ini
-├── CLAUDE.md
-├── README.md               # Ringkasan proyek: cara menjalankan, akun simulasi, fitur, struktur
-├── index.html              # Beranda
-├── dokumen.html            # Daftar dokumen (?kategori=, ?q=, ?tahun=) + filter & paginasi
-├── detail.html             # Detail dokumen (?id=)
-├── tentang.html            # Profil (menu "Profil"), dasar hukum, FAQ (#faq)
-├── usulan.html             # Usulan produk hukum OPD: statistik, alur, pantau usulan (tanpa Draf), OPD terdaftar
-├── kontak.html             # Kontak + formulir pesan (simulasi, masuk ke db.messages → admin #pesan)
-├── prasyarat.html          # Prasyarat Penggunaan + simulasi persetujuan (localStorage jdih_terms_agreed)
-├── privasi.html            # Kebijakan Privasi + lihat/hapus preferensi di browser
-├── status.html             # Status Sistem (simulasi: cek latensi, riwayat 90 hari, insiden)
-├── login.html              # Login simulasi + tombol isi otomatis (admin / jdih2026, operator / operator2026, OPD: dinkes|bapenda|dlhk / opd2026)
-├── admin.html              # Dasbor: #ringkasan, #dokumen, #pesan (admin & operator); #usulan (semua peran); #opd, #kategori, #pengguna, #pengaturan (admin); #profil, #dokumentasi (semua). Menu akun (profil, lihat situs, keluar) = dropdown profil kanan atas
-├── dokumen/                # PDF asli: <jenis>/<tahun>/<jenis>-<nomor>-<tahun>.pdf (+ README.md daftar sumber)
-├── tools/impor-arsip-lama.mjs  # Impor PDF arsip JDIH lama → dokumen/ + data-dokumen.js (+ .override.json koreksi manual)
-├── assets/
-│   ├── js/data-dokumen.js      # Data dokumen (window.JDIH_DOCS) — Perda/Perwali asli (JDIH BPK + arsip JDIH lama) + contoh
-│   ├── js/tailwind-config.js   # Konfigurasi warna Tailwind bersama
-│   ├── js/store.js             # Seed (kategori, kontak, docs, users, opds, usulan, messages) + simpan localStorage + auth simulasi + util (window.JDIH)
-│   ├── js/layout.js            # Topbar/header/nav utama (dropdown Produk Hukum)/footer/toast publik (disisipkan sebelum Alpine)
-│   ├── js/theme.js             # Mode terang/gelap (dimuat sinkron di <head>, simpan di localStorage jdih_theme)
-│   ├── css/theme.css           # Pemetaan warna mode gelap (html.dark) — tambah aturan di sini jika memakai kelas warna baru
-│   ├── kotajayapura-logo.png   # Logo utama + favicon
-│   ├── nokensoft-logo.png      # Logo "Powered by Nokensoft.com" (footer publik & admin)
-│   ├── og-image.jpg            # Gambar pratinjau tautan (Open Graph) 1200×630: logo kota + screenshot beranda, tanpa teks
-│   └── mockup-konsep-awal.png  # Acuan warna & tata letak
+├── CLAUDE.md, README.md    # README: cara menjalankan, akun awal, fitur, catatan tayang
+├── app/
+│   ├── Enums/              # Role (admin|operator), DocumentStatus, ProposalStatus (alur + next()/isFinal())
+│   ├── Http/Controllers/Site/   # Home, Document (index/count/show/download/file), Proposal, Contact, Page (+ legacy *.html)
+│   ├── Http/Controllers/Admin/  # Dashboard, Document, Proposal, Message, Profile, Guide, User, Category, Opd, Setting
+│   ├── Http/Controllers/AuthController.php  # login username (RateLimiter), logout
+│   ├── Http/Middleware/    # EnsureRole (alias role), EnsureUserIsActive (alias active)
+│   ├── Models/             # Document, Category, Proposal, ProposalHistory, Opd, Message, Setting, User
+│   ├── Support/SystemStatus.php  # pemeriksaan nyata untuk /status
+│   └── helpers.php         # tgl(), tgl_jam() (WIT), angka(), ukuran_berkas(), tel_link()
+├── config/jdih.php         # seed_pdf_path, sandi awal, max_pdf_kb (30720), max_proposal_kb, hero_video_id
+├── database/
+│   ├── database.sqlite     # tidak di-commit
+│   ├── migrations/         # users (+username, role, is_active, last_login_at) + 2026_12_09_000100_create_jdih_tables
+│   └── seeders/            # Setting, Category, Opd, User, Document (data/dokumen.json + salin PDF), Proposal, Message
+├── resources/
+│   ├── css/app.css         # Tailwind 4 @theme (navy/brand/orange/footer) + pemetaan mode gelap html.dark
+│   ├── js/app.js           # Alpine + collapse, window.toast, dialog konfirmasi data-confirm, dirtyForm, copyLink
+│   └── views/
+│       ├── components/layouts/public.blade.php   # topbar/header/nav/footer publik (prop menu, activeCat)
+│       ├── components/layouts/admin.blade.php    # sidebar + header profil dropdown + footer panel (prop title, menu)
+│       ├── components/admin/{field,form-actions,back-link}.blade.php
+│       ├── partials/       # head (meta/OG/tema), toast, confirm, pagination, proposal-timeline
+│       ├── public/, admin/, auth/login.blade.php
+├── routes/web.php          # publik, /masuk, /keluar, /admin/* (auth+active; role:admin untuk pengguna/kategori/opd/pengaturan)
+├── tests/Feature/          # PublicPagesTest, AdminPanelTest (php artisan test)
+├── _backup/prototype/      # prototype HTML v.1.0 lengkap (index.html, admin.html, assets/, dokumen/ PDF, tools/)
 └── _project_management/    # Administrasi proyek (lihat README.md di dalamnya)
-    ├── 00-template/        # Kop surat Nokensoft
-    ├── 01-anggaran/        # Pagu & perhitungan pajak dari dinas
-    ├── 02-penawaran/       # RAB Penawaran (docx + pdf)
-    └── 03-presentasi/      # Presentasi fitur utama: HTML 16:9 siap export PPTX + aset/ tangkapan layar
 ```
 
-## Prototype website (multi-page, tanpa build)
+## Aplikasi (Laravel 12, SQLite, Vite)
 
-- Stack via CDN saja: **Tailwind CSS** (`cdn.tailwindcss.com` + `assets/js/tailwind-config.js`),
-  **Alpine.js 3.14.1**, **Font Awesome 6.5.2 versi JS** (`all.min.js`). Tidak ada npm/build step.
-- Seed data ada di `SEED` dalam `assets/js/store.js`; disimpan di `localStorage` (`jdih_db_v4` — naikkan versi bila seed
-  berubah agar browser memuat data baru). Perubahan dari dasbor langsung tampil di halaman publik. Statistik dihitung dari data.
-- **Dokumen**: 10 Perda + 15 Perwali **asli** (2023–2025) dari JDIH BPK (peraturan.bpk.go.id, entitas Kota Jayapura = 214),
-  PDF di `dokumen/`, metadata (tanggal penetapan/pengundangan, sumber Lembaran/Berita Daerah, subjek, abstrak, dasar hukum)
-  di `assets/js/data-dokumen.js`. Abstrak berasal dari OCR BPK (ada salah ketik dari sumber). Angka unduhan = simulasi.
-- **Arsip JDIH lama**: 88 Perda (2011–2025) + 3 Perwali (2013) dari folder `../share dok/share dok`, diimpor dengan
-  `node tools/impor-arsip-lama.mjs "<share dok>" . --write` (pdftotext; aman diulang) → `arsipLama: true`, tanpa `sourceUrl`,
-  metadata dibaca dari teks PDF (perlu verifikasi; koreksi per dokumen di `tools/impor-arsip-lama.override.json`).
-  Dilewati: salinan ganda, `_duplikat/`, Perpres 95/2018. Perda 10/2018 hanya ada versi rancangan. Status Diubah/Dicabut
-  + `relasi` diturunkan dari judul "Perubahan atas" dan pasal "dicabut" (juga untuk dokumen BPK, mis. Perda 33/2023).
-  `data-dokumen.js` ditulis ulang oleh skrip — edit manual akan tertimpa bila skrip dijalankan lagi.
-- **Keputusan Walikota, Surat Edaran, Monografi Hukum** Kota Jayapura tidak ada di sumber publik → masih **contoh**
-  (`contoh: true`, tanpa berkas, berlabel "Contoh" di situs). Ganti dengan dokumen asli dari Bagian Hukum Setda.
-- Halaman publik memakai placeholder `<div id="site-header">` / `<div id="site-footer">` lalu `layout.js`
-  (harus dimuat sinkron sebelum Alpine). Menu aktif dari nama berkas halaman (`PAGE_MENU` di layout.js); kategori aktif
-  dari `?kategori=` atau `data-active` (halaman detail). Halaman publik baru → tambahkan ke `PAGE_MENU`.
-- **Usulan produk hukum OPD**: semua OPD terdaftar (`db.opds`, daftar contoh — konfirmasi daftar resmi ke Bagian Hukum)
-  bisa punya akun peran `opd` (`opdId`) untuk menyusun & mengajukan draf (Perda/Perwali/Kepwali/SE; Monografi tidak).
-  Alur status `JDIH.USULAN_STATUSES`: Draf → Diajukan (dapat nomor `USL-tahun-urut`) → Dalam Pembahasan / Perlu Revisi
-  (OPD ubah & ajukan ulang) → Ditetapkan / Ditolak. Setiap perubahan dicatat di `history` (status, waktu WIT, oleh, catatan).
-  Usulan Ditetapkan → "Terbitkan ke Produk Hukum" membuka form dokumen terisi (`fromUsulan`) dan menautkan `docId`.
-  Draf tidak terlihat petugas maupun publik. Usulan seed bersifat fiktif (`contoh: true`).
-- Login & dasbor hanya **simulasi** (tanpa backend). Pengguna ada di `db.users` (peran `admin` / `operator` / `opd`, lihat `JDIH.ROLES`);
-  sesi (`jdih_auth_v1`) hanya menyimpan id dan selalu dicocokkan ke daftar pengguna. Pengaman: admin tidak bisa
-  menghapus/menurunkan/menonaktifkan diri sendiri dan minimal harus ada satu admin aktif. Kata sandi disimpan apa adanya (simulasi). Unduh PDF membuka berkas asli (dokumen contoh: simulasi);
-  unggah berkas di form admin hanya mencatat nama berkas.
-- **Konvensi UI panel admin:** formulir tambah/ubah tampil sebagai halaman di dalam tab (menggantikan daftar, ada tombol
-  "Kembali ke daftar"), **bukan modal**. Modal hanya untuk konfirmasi lewat `ask(judul, pesan, onOk, label, tone)`
-  dengan tone `danger` (hapus), `warning` (buang perubahan/reset/tolak), `info` (keluar, ajukan, tindak lanjut — ikon lewat
-  parameter ke-6 `icon`). Batal pada formulir yang sudah diubah selalu meminta konfirmasi.
-- **Dokumentasi panel** (`admin.html#dokumentasi`, tautan di footer admin): isi panduan ada di array `guide` di skrip
-  admin.html. **Perbarui `guide` setiap kali fitur panel berubah.** Entri bisa dibatasi peran lewat `roles`;
-  entri `adminOnly` tidak tampil untuk akun OPD.
+- PHP 8.2 (XAMPP), Composer, **Node 24** (`.nvmrc`, `engines`). Frontend lewat Vite 7: Tailwind 4 (`@tailwindcss/vite`),
+  Alpine 3 (npm), Font Awesome 7 **versi CSS** (ikon dinamis `:class` berfungsi), `@fontsource/nunito-sans`. Tanpa CDN.
+- Locale `id`, zona waktu `Asia/Jayapura` (WIT). Teks antarmuka & pesan validasi berbahasa Indonesia (atribut ditulis di controller).
+- **Database**: `database/database.sqlite`. **Berkas**: PDF produk hukum di disk `public` → `storage/app/public/dokumen/<slug-kategori>/<tahun>/<slug>.pdf`,
+  tetapi selalu dilayani lewat route `documents.download` (menambah `downloads`) / `documents.file` (pratinjau inline).
+  Berkas draf usulan di disk `local` (privat, `storage/app/private/usulan/`), diunduh hanya lewat `admin.proposals.file`.
+- Seeder dokumen membaca `database/seeders/data/dokumen.json` (122 dokumen, diekspor dari prototype) dan menyalin PDF dari
+  `JDIH_SEED_PDF_PATH` (default `_backup/prototype/dokumen`). `migrate:fresh --seed` aman diulang.
+- URL dokumen memakai `slug` (`perda-30-2024`, dibuat `Document::makeSlug`, berubah bila jenis/nomor/tahun diubah).
+  Tautan lama prototype (`/dokumen.html?kategori=`, `/detail.html?id=` dll.) dialihkan 301 oleh `PageController@legacy`.
+- Data bersama view: `$site` (Setting::site(), di-cache) & `$menuCategories` (Category::menu(), di-cache, flush otomatis saat
+  simpan) untuk layout publik; `$badges` (pesan belum dibaca, usulan menunggu) untuk layout admin — lihat AppServiceProvider.
+- **Peran**: `admin` (semua) dan `operator` (petugas Bagian Hukum Setda: ringkasan, dokumen, usulan OPD, pesan, profil).
+  Gate `admin`; route khusus admin memakai middleware `role:admin`. Tidak ada akun OPD — petugas **mencatat** usulan yang
+  diterima dari OPD. Pengaman pengguna: admin tidak bisa menghapus/menurunkan/menonaktifkan diri sendiri, minimal satu admin
+  aktif (`User::otherActiveAdmins`). Akun nonaktif otomatis dikeluarkan (`active`). Login dibatasi 5 percobaan.
+- **Usulan**: `ProposalStatus` Diajukan → Dalam Pembahasan / Perlu Revisi (→ Diajukan ulang atas nama OPD) → Ditetapkan / Ditolak
+  (transisi sah di `next()`; catatan wajib untuk Perlu Revisi/Ditolak). Setiap perubahan lewat `Proposal::record()` → `proposal_histories`
+  (actor = nama petugas atau nama OPD). Ditetapkan → "Terbitkan ke Produk Hukum" → `admin.documents.create?usulan=ID`
+  (terisi otomatis; saat disimpan `document_id` ditautkan). Usulan final tidak bisa diubah.
+- Tombol "Masuk" sengaja **tidak** ada di topbar (login `/masuk` lewat tautan teks "Masuk Petugas" di baris bawah footer, kanan "Status Sistem"; saat login menjadi "Dasbor"); "Dasbor" hanya bila login.
+  Di halaman login, petunjuk akun awal hanya tampil saat `APP_ENV=local`.
+- **Konvensi UI panel admin:** formulir tambah/ubah = halaman tersendiri di dalam menu (ada "Kembali ke daftar"), **bukan modal**
+  (kategori & OPD boleh ubah sebaris). Modal hanya konfirmasi lewat atribut `data-confirm` (+ `data-confirm-message`,
+  `data-confirm-tone` = `danger` hapus | `warning` buang perubahan/reset/tolak | `info` keluar/tindak lanjut, `data-confirm-label`,
+  `data-confirm-icon`) pada `<form>` atau `<a>`. Formulir memakai `x-data="dirtyForm"`; tombol Batal/Kembali memanggil
+  `leave($event)` sehingga perubahan yang belum disimpan meminta konfirmasi. Notifikasi: `->with('toast', '...')` atau `toast('...')`.
+- **Dokumentasi panel** (`/admin/dokumentasi`, tautan di footer panel): isi di array `$guide` pada
+  `app/Http/Controllers/Admin/GuideController.php`. **Perbarui `$guide` setiap kali fitur panel berubah.** Entri `'admin' => true`
+  hanya tampil untuk admin.
+- Mode gelap: kelas `dark` pada `<html>` (skrip inline di `partials/head`, localStorage `jdih_theme`). Bila memakai kelas warna
+  Tailwind baru, tambahkan padanannya di bagian mode gelap `resources/css/app.css`.
+- Setelah mengubah PHP/Blade jalankan `php artisan test`; setelah mengubah CSS/JS jalankan `npm run build` (atau `npm run dev`).
+- **Dokumen**: 25 Perda/Perwali asli dari JDIH BPK (entitas 214) + 91 arsip JDIH lama (metadata dari teks PDF, `is_legacy`,
+  perlu verifikasi). Keputusan Walikota, Surat Edaran, Monografi Hukum masih **contoh** (`is_sample`, tanpa berkas, label "Contoh").
+  Skrip impor arsip lama ada di `_backup/prototype/tools/impor-arsip-lama.mjs` (menghasilkan `data-dokumen.js` prototype; ekspor
+  ulang ke `dokumen.json` bila dipakai lagi).
 - Topbar memakai teks "Jaringan Dokumentasi dan Informasi Hukum"; jam layanan sengaja tidak ditampilkan.
-  Tombol "Masuk" sengaja **tidak** ada di topbar (login lewat tautan footer "Login Petugas & OPD" / `login.html`);
-  tautan "Dasbor" hanya muncul bila sudah login.
 - Arahan desain yang sudah disepakati — pertahankan kecuali diminta berubah:
-  - Warna & tata letak mengikuti `assets/mockup-konsep-awal.png`: topbar navy, header putih, navbar biru,
-    hero beranda = video latar YouTube `-i_78kq9wbg` (youtube-nocookie, tanpa suara, berulang), **tanpa judul terlihat**
+  - Warna & tata letak mengikuti `_backup/prototype/assets/mockup-konsep-awal.png`: topbar navy, header putih, navbar biru,
+    hero beranda = video latar YouTube `-i_78kq9wbg` (`config(jdih.hero_video_id)`) (youtube-nocookie, tanpa suara, berulang), **tanpa judul terlihat**
     (h1 `sr-only`) dan **tanpa overlay biru** — hanya gradasi tipis warna latar halaman dari bawah (`.hero-fade`),
     kotak pencarian (kata kunci | dropdown kategori | tombol cari) melayang di antara hero dan konten dengan tombol oranye, konten 2 kolom (statistik + dokumen terbaru | sidebar Kategori Hukum),
     footer gelap 3 kolom.
   - Logo Kota Jayapura dipakai sebagai logo utama dan favicon.
   - Judul header "JDIH Kota Jayapura" besar, **tanpa** tagline di bawahnya; judul hero besar tanpa paragraf keterangan.
-  - **Navigasi utama**: Beranda, Profil, Produk Hukum (dropdown kategori dari `db.categories`: Peraturan Daerah,
+  - **Navigasi utama**: Beranda, Profil, Produk Hukum (dropdown kategori dari tabel `categories`: Peraturan Daerah,
     Peraturan Walikota, Keputusan Walikota, Surat Edaran, Monografi Hukum + "Semua Produk Hukum"), Usulan, Kontak.
     Klik kategori = filter daftar dokumen.
   - Minimalis: "Sekilas Info" dan kotak "Butuh Bantuan Hukum?" dari mockup sengaja tidak dipakai.
   - Ikon kontak memakai Font Awesome (warna oranye).
-- Data kontak (telepon `(0967) 123456`, alamat `Jl. Raya Abepura`) berasal dari situs lama dan kemungkinan
+- Data kontak (tabel `settings`, menu Pengaturan; telepon `(0967) 123456`, alamat `Jl. Raya Abepura`) berasal dari situs lama dan kemungkinan
   placeholder — konfirmasi ke klien sebelum dipakai sebagai data riil. (Situs lama sendiri hanya kerangka tanpa dokumen.)
+
 
 ## Dokumen proyek (`_project_management/`)
 

@@ -1,96 +1,117 @@
 # JDIH Kota Jayapura
 
-Prototype pembaruan website **Jaringan Dokumentasi dan Informasi Hukum (JDIH) Pemerintah Kota Jayapura**,
-dikerjakan oleh [Nokensoft](https://nokensoft.com). Versi tayang direncanakan aktif di subdomain resmi Pemda:
+Website **Jaringan Dokumentasi dan Informasi Hukum (JDIH) Pemerintah Kota Jayapura**, dikerjakan oleh
+[Nokensoft](https://nokensoft.com). Versi tayang direncanakan aktif di subdomain resmi Pemda:
 **https://jdih.jayapurakota.go.id**.
 
-> **Status: prototype v.1.0.** Login, penyimpanan data, dan status sistem masih **simulasi** di browser
-> (`localStorage`), belum memakai server atau database.
+> **Status: v.2.0 — aplikasi Laravel 12** dengan database SQLite dan penyimpanan berkas di server.
+> Prototype HTML sebelumnya (simulasi `localStorage`) disimpan utuh di [`_backup/prototype/`](_backup/prototype/).
 
-## Menjalankan
+## Kebutuhan
 
-Tidak perlu instalasi atau build. Buka `index.html` di Chrome/Edge (perlu internet untuk Tailwind CSS,
-Alpine.js, dan Font Awesome dari CDN).
+- PHP **8.2+** dengan ekstensi `pdo_sqlite`, `fileinfo`, `mbstring` (XAMPP 8.2 sudah cukup)
+- Composer 2
+- Node.js **24** (lihat `.nvmrc`) + npm 11
 
-Agar unduhan PDF berjalan seperti di server sungguhan, jalankan server lokal sederhana dari folder ini, misalnya:
+## Menjalankan (lokal)
 
 ```bash
-npx serve .
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed        # membuat database/database.sqlite + data awal + menyalin PDF
+php artisan storage:link
+npm install
+npm run build                     # atau: npm run dev (saat mengembangkan tampilan)
+php artisan serve                 # buka http://127.0.0.1:8000
 ```
 
-### Akun simulasi
+Seeder menyalin 116 PDF dari `_backup/prototype/dokumen` (atur lewat `JDIH_SEED_PDF_PATH` di `.env`) ke
+`storage/app/public/dokumen/`. Ulangi dari awal dengan `php artisan migrate:fresh --seed`.
+
+Pengujian otomatis: `php artisan test`.
+
+### Akun awal
 
 | Peran | Nama pengguna | Kata sandi | Akses |
 |---|---|---|---|
 | Admin | `admin` | `jdih2026` | Semua menu: dokumen, usulan, pesan, OPD, kategori, pengguna, pengaturan |
-| Operator | `operator` | `operator2026` | Bagian Hukum: ringkasan, dokumen, verifikasi usulan OPD, pesan masuk |
-| OPD | `dinkes` / `bapenda` / `dlhk` | `opd2026` | Usulan Saya: menyusun & mengajukan draf produk hukum OPD-nya |
+| Operator | `operator` | `operator2026` | Bagian Hukum: ringkasan, dokumen, usulan OPD, pesan masuk |
 
-Halaman login menyediakan tombol isi otomatis **Admin** / **Operator** / **OPD**.
+Kata sandi awal dapat diatur lewat `JDIH_ADMIN_PASSWORD` / `JDIH_OPERATOR_PASSWORD` di `.env` sebelum seeding.
+**Ganti kata sandi segera setelah tayang.** Akun operator untuk petugas Bagian Hukum dibuat oleh admin di menu
+**Pengguna**. Halaman login tidak bisa dibuka dari topbar — gunakan tautan **Masuk Petugas** di baris bawah footer (kanan Status Sistem) atau `/masuk`.
 
 ## Fitur
 
 **Situs publik**
-- Navigasi utama: Beranda, Profil, Produk Hukum (dropdown: Peraturan Daerah, Peraturan Walikota,
-  Keputusan Walikota, Surat Edaran, Monografi Hukum), Usulan, Kontak.
-- Beranda: pencarian, statistik dokumen otomatis, dokumen terbaru, kategori.
-- Daftar dokumen dengan filter tahun, status (Berlaku/Diubah/Dicabut), urutan, dan paginasi.
-- Detail dokumen: metadata resmi, abstrak, dasar hukum, relasi peraturan, pratinjau dan unduh PDF.
-- **Usulan**: alur pengajuan, pantau usulan OPD (lacak nomor registrasi, filter status/jenis/OPD, riwayat proses),
-  daftar OPD terdaftar.
-- **Kontak**: alamat, telepon, email, dan formulir pesan (masuk ke panel pengelola).
-- Halaman Profil & FAQ, Prasyarat Penggunaan, Kebijakan Privasi, Status Sistem.
-- Mode terang/gelap dan tampilan ponsel.
+- Navigasi utama: Beranda, Profil, Produk Hukum (dropdown kategori), Usulan, Kontak.
+- Beranda: video latar, pencarian (jumlah hasil langsung), statistik, dokumen terbaru, kategori.
+- Daftar dokumen (`/produk-hukum`) dengan filter kategori, tahun, status, urutan, dan paginasi.
+- Detail dokumen (`/produk-hukum/perda-30-2024`): metadata, abstrak, dasar hukum, relasi, pratinjau & unduh PDF
+  (jumlah unduhan tercatat).
+- **Usulan**: pantau usulan produk hukum OPD beserta riwayat prosesnya.
+- **Kontak**: formulir pesan (tersimpan di database → Pesan Masuk di panel; dibatasi 5 pesan / 10 menit).
+- Profil & FAQ, Prasyarat Penggunaan, Kebijakan Privasi, **Status Sistem** (pemeriksaan langsung basis data,
+  pencarian, dan penyimpanan berkas).
+- Mode terang/gelap, tampilan ponsel. Tautan lama `*.html` dari prototype dialihkan (301) ke alamat baru.
 
-**Panel pengelola** (`login.html` → `admin.html`)
-- Ringkasan statistik, kelola dokumen (tambah, ubah, hapus), kategori & urutan submenu Produk Hukum,
-  kelola pengguna (admin/operator/OPD), pengaturan kontak, cadangan data JSON.
-- **Usulan produk hukum OPD**: OPD menyusun draf → mengajukan (nomor `USL-tahun-urut`) → Bagian Hukum memberi
-  tindak lanjut (Dalam Pembahasan / Perlu Revisi / Ditetapkan / Ditolak) dengan catatan → usulan yang ditetapkan
-  diterbitkan ke Produk Hukum.
-- Kelola **OPD terdaftar** dan buat akun OPD; **Pesan Masuk** dari halaman Kontak.
+**Panel pengelola** (`/admin`)
+- Ringkasan: total dokumen, unduhan, usulan menunggu, pesan baru, dokumen per kategori, terpopuler.
+- **Dokumen**: tambah/ubah/hapus, unggah PDF (maks. 30 MB, disimpan di `dokumen/<jenis>/<tahun>/`),
+  jumlah halaman otomatis, status Berlaku/Diubah/Dicabut, dasar hukum & relasi.
+- **Usulan OPD**: petugas mencatat usulan yang diterima → `Diajukan` (nomor `USL-tahun-urut`) →
+  Dalam Pembahasan / Perlu Revisi → Ditetapkan / Ditolak; semua perubahan tercatat di riwayat.
+  Usulan Ditetapkan dapat diterbitkan ke Produk Hukum. Berkas draf disimpan privat.
+- **Pesan Masuk** dari halaman Kontak.
+- Khusus admin: **Pengguna** (admin & operator), **Kategori** (urutan submenu), **OPD**, **Pengaturan** kontak.
+- Profil Saya & ganti kata sandi, **Dokumentasi** panel sesuai peran.
 
 ## Data dokumen
 
-- **25 dokumen asli** (10 Peraturan Daerah 2023–2024, 15 Peraturan Walikota 2024–2025) beserta PDF-nya,
-  diambil dari [JDIH BPK RI](https://peraturan.bpk.go.id/Search?entitas=214). Daftar berkas dan sumbernya
-  ada di [`dokumen/README.md`](dokumen/README.md).
-- **91 dokumen arsip JDIH lama** (88 Peraturan Daerah 2011–2025, 3 Peraturan Walikota 2013) beserta PDF-nya,
-  diimpor dari folder `share dok` dengan [`tools/impor-arsip-lama.mjs`](tools/impor-arsip-lama.mjs). Metadata
-  (tanggal, sumber, menimbang, dasar hukum) dibaca otomatis dari teks PDF — perlu diverifikasi. Status
-  Diubah/Dicabut dan relasi antarperaturan diturunkan dari judul perubahan dan pasal pencabutan.
-- Keputusan Walikota, Surat Edaran, dan Monografi Hukum belum tersedia di sumber publik, jadi masih berupa
-  **contoh** (berlabel "Contoh", tanpa berkas) dan perlu diganti dengan dokumen asli dari Bagian Hukum.
-- Angka unduhan adalah simulasi. Data kontak di situs masih placeholder dari situs lama.
-- Daftar OPD dan usulan produk hukum di data contoh bersifat ilustrasi (usulan berlabel "Contoh").
+- **25 dokumen asli** (Perda 2023–2024, Perwali 2024–2025) dari [JDIH BPK RI](https://peraturan.bpk.go.id/Search?entitas=214).
+- **91 dokumen arsip JDIH lama** (88 Perda 2011–2025, 3 Perwali 2013); metadata dibaca otomatis dari teks PDF
+  — perlu diverifikasi.
+- Keputusan Walikota, Surat Edaran, dan Monografi Hukum masih **contoh** (berlabel "Contoh", tanpa berkas).
+- Sumber seed: `database/seeders/data/dokumen.json` (diekspor dari `data-dokumen.js` prototype).
+- Data kontak, daftar OPD, dan usulan awal bersifat contoh — konfirmasi ke Bagian Hukum Setda.
 
 ## Struktur
 
 ```
-├── index.html, dokumen.html, detail.html     # halaman publik utama
-├── tentang.html, usulan.html, kontak.html    # Profil, Usulan, Kontak
-├── prasyarat.html, privasi.html, status.html
-├── login.html, admin.html                    # panel pengelola
-├── assets/
-│   ├── js/data-dokumen.js    # data dokumen (metadata JDIH BPK + arsip JDIH lama)
-│   ├── js/store.js           # penyimpanan localStorage, pengguna & peran, utilitas
-│   ├── js/layout.js          # header, navigasi, footer halaman publik
-│   ├── js/theme.js, css/theme.css   # mode terang/gelap
-│   └── js/tailwind-config.js # palet warna
-├── dokumen/                  # PDF asli: <jenis>/<tahun>/<jenis>-<nomor>-<tahun>.pdf (± 107 MB)
-├── tools/impor-arsip-lama.mjs # impor PDF arsip JDIH lama -> dokumen/ + data-dokumen.js (butuh pdftotext)
-└── _project_management/      # administrasi proyek: anggaran, RAB, presentasi fitur utama
+├── app/
+│   ├── Enums/                 # Role (admin/operator), DocumentStatus, ProposalStatus (alur usulan)
+│   ├── Http/Controllers/Site/ # halaman publik
+│   ├── Http/Controllers/Admin/# panel pengelola
+│   ├── Http/Middleware/       # EnsureRole (role:admin), EnsureUserIsActive (active)
+│   ├── Models/                # Document, Category, Proposal, ProposalHistory, Opd, Message, Setting, User
+│   └── Support/SystemStatus.php
+├── config/jdih.php            # batas unggah, sandi awal, lokasi PDF seed, video beranda
+├── database/
+│   ├── database.sqlite        # (tidak di-commit)
+│   ├── migrations/, seeders/  # seeders/data/dokumen.json = metadata 122 dokumen
+├── resources/
+│   ├── css/app.css            # Tailwind 4 (@theme warna navy/brand/orange) + pemetaan mode gelap
+│   ├── js/app.js              # Alpine, toast, dialog konfirmasi (data-confirm), dirtyForm
+│   └── views/                 # components/layouts/{public,admin}, public/, admin/, auth/
+├── routes/web.php
+├── storage/app/public/dokumen/   # PDF produk hukum (tidak di-commit)
+├── storage/app/private/usulan/   # berkas draf usulan (privat, tidak di-commit)
+├── tests/Feature/             # pengujian halaman publik & panel
+├── _backup/prototype/         # prototype HTML v.1.0 + PDF asli + tools/impor-arsip-lama.mjs
+└── _project_management/       # administrasi proyek: anggaran, RAB, presentasi
 ```
 
-Teknologi: HTML + [Tailwind CSS](https://tailwindcss.com) (CDN), [Alpine.js](https://alpinejs.dev) 3.14.1,
-[Font Awesome](https://fontawesome.com) 6.5.2. Tanpa npm dan tanpa langkah build.
+Teknologi: Laravel 12, SQLite, Vite 7, Tailwind CSS 4, Alpine.js 3, Font Awesome 7, Nunito Sans.
 
-## Catatan pengembangan
+## Catatan tayang (produksi)
 
-- Data tersimpan per browser dengan kunci `jdih_db_v4`. Naikkan versi kunci di `assets/js/store.js`
-  bila struktur data contoh berubah, agar browser memuat data baru.
-- Menu **Pengaturan → Kembalikan Data Contoh** di panel admin mengembalikan semua data ke kondisi awal.
-- Bila memakai kelas warna Tailwind baru, tambahkan padanannya di `assets/css/theme.css` agar mode gelap ikut menyesuaikan.
+- `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://jdih.jayapurakota.go.id`, sandi awal kuat.
+- `php artisan migrate --seed --force`, `php artisan storage:link`, `npm ci && npm run build`,
+  `php artisan optimize`.
+- Folder `storage/` dan `bootstrap/cache/` harus dapat ditulis server web; `upload_max_filesize` dan
+  `post_max_size` PHP minimal 32M.
+- Cadangkan `database/database.sqlite` dan `storage/app/` secara berkala.
 
 ## Presentasi
 
