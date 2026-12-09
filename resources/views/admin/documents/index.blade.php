@@ -8,7 +8,7 @@
 
     <form method="GET" class="mt-4 bg-white rounded-lg shadow-sm p-4 grid sm:grid-cols-2 lg:grid-cols-6 gap-3" x-data @change="$el.requestSubmit()">
         <div class="relative sm:col-span-2">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-magnifying-glass"></i></span>
             <input name="q" value="{{ $f['q'] }}" placeholder="Cari judul, nomor, tahun..." class="field pl-10" aria-label="Kata kunci">
         </div>
         <select name="kategori" class="field" aria-label="Jenis">

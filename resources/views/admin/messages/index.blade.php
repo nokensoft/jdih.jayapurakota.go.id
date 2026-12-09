@@ -20,7 +20,7 @@
     <form method="GET" class="mt-4">
         @if ($filter) <input type="hidden" name="filter" value="{{ $filter }}"> @endif
         <div class="relative max-w-md">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-magnifying-glass"></i></span>
             <input name="q" value="{{ $q }}" placeholder="Cari nama, email, atau isi pesan..." class="field pl-10 bg-white" aria-label="Kata kunci">
         </div>
     </form>

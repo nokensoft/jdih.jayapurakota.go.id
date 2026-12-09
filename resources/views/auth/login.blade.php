@@ -44,7 +44,7 @@
                     <div>
                         <label for="username" class="block text-sm font-bold text-slate-700 mb-1.5">Nama pengguna</label>
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-user"></i></span>
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-user"></i></span>
                             <input id="username" name="username" value="{{ old('username') }}" required autofocus autocomplete="username"
                                    autocapitalize="none" spellcheck="false" class="field pl-10">
                         </div>
@@ -52,7 +52,7 @@
                     <div>
                         <label for="password" class="block text-sm font-bold text-slate-700 mb-1.5">Kata sandi</label>
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-lock"></i></span>
                             <input id="password" name="password" :type="show ? 'text' : 'password'" type="password" required autocomplete="current-password" class="field pl-10 pr-11">
                             <button type="button" @click="show = !show" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 text-slate-400 hover:text-navy-700"
                                     :aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'">

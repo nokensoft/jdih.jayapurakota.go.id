@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center gap-3">
         <form method="GET" class="flex flex-wrap gap-3 flex-1" x-data @change="$el.requestSubmit()">
             <div class="relative w-full sm:w-72">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-magnifying-glass"></i></span>
                 <input name="q" value="{{ $q }}" placeholder="Cari nama atau nama pengguna..." class="field pl-10 bg-white" aria-label="Kata kunci">
             </div>
             <select name="peran" class="field !w-auto bg-white" aria-label="Peran">

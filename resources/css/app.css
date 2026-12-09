@@ -39,17 +39,19 @@
 
 [x-cloak] { display: none !important; }
 
-/* Input formulir standar */
-.field {
-    width: 100%;
-    border: 1px solid #e2e8f0;
-    border-radius: .375rem;
-    padding: .55rem .75rem;
-    background: #fff;
-    font-size: .9rem;
+/* Input formulir standar — di layer components agar utilitas (pl-10, pr-11, !w-auto, ...) bisa menimpanya */
+@layer components {
+    .field {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        border-radius: .375rem;
+        padding: .55rem .75rem;
+        background: #fff;
+        font-size: .9rem;
+    }
+    .field:focus { outline: none; border-color: #0d47a1; box-shadow: 0 0 0 3px #e8f1fd; }
+    .field[aria-invalid='true'] { border-color: #ef4444; }
 }
-.field:focus { outline: none; border-color: #0d47a1; box-shadow: 0 0 0 3px #e8f1fd; }
-.field[aria-invalid='true'] { border-color: #ef4444; }
 
 /* Hero beranda: video latar YouTube menutupi area (rasio 16:9) dengan container query units */
 .hero-media { container-type: size; }

@@ -5,7 +5,7 @@
     <div class="mt-4 grid xl:grid-cols-3 gap-6 items-start">
         <div class="xl:col-span-2">
             <form method="GET" class="relative max-w-sm">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-magnifying-glass"></i></span>
                 <input name="q" value="{{ $q }}" placeholder="Cari OPD..." class="field pl-10 bg-white" aria-label="Cari OPD">
             </form>
             <div class="mt-3 bg-white rounded-lg shadow-sm divide-y divide-slate-100">
