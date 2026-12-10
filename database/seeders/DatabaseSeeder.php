@@ -9,7 +9,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Data awal JDIH Kota Jayapura (dari prototype):
      * pengaturan kontak, kategori, OPD, akun admin & operator, 122 dokumen (PDF disalin ke storage),
-     * usulan contoh, dan satu pesan contoh.
+     * usulan contoh, satu pesan contoh, kategori Media, dan 5 postingan Media (gambar dari data/media).
      */
     public function run(): void
     {
@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
             DocumentSeeder::class,
             ProposalSeeder::class,
             MessageSeeder::class,
+            PostCategorySeeder::class,
+            PostSeeder::class,
         ]);
     }
 }

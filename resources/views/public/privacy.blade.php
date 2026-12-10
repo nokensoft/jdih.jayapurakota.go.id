@@ -7,13 +7,12 @@
     $sections = [
         ['Penggunaan Data', [
             'Menyediakan dan meningkatkan layanan pencarian serta pengunduhan dokumen hukum.',
-            'Menyusun statistik kunjungan dan unduhan secara agregat (tidak mengidentifikasi individu).',
+            'Menyusun statistik kunjungan dan unduhan secara agregat (tidak mengidentifikasi individu). Untuk menghitung pengunjung unik dokumen dan postingan, alamat IP hanya disimpan dalam bentuk hash satu arah (tidak dapat dikembalikan menjadi alamat IP).',
             'Membalas pesan yang Anda kirim melalui formulir Kontak.',
             'Menjaga keamanan sistem dari akses tidak sah.']],
         ['Berbagi Data', [
             'Kami tidak menjual atau menyewakan data pengunjung kepada pihak mana pun.',
-            'Data hanya dapat diberikan kepada pihak berwenang sesuai ketentuan peraturan perundang-undangan.',
-            'Video di beranda ditayangkan dari YouTube dalam mode privasi (youtube-nocookie.com); pemutarannya tunduk pada kebijakan privasi Google.']],
+            'Data hanya dapat diberikan kepada pihak berwenang sesuai ketentuan peraturan perundang-undangan.']],
         ['Penyimpanan & Keamanan', [
             'Log akses disimpan paling lama 1 (satu) tahun, kemudian dihapus atau dianonimkan.',
             'Pesan dari formulir Kontak hanya dapat dibaca petugas pengelola yang berwenang.',
@@ -30,7 +29,7 @@
 @endphp
 <x-layouts.public title="Kebijakan Privasi" description="Kebijakan privasi situs JDIH Kota Jayapura: data yang dikumpulkan, penggunaannya, dan hak Anda sesuai UU Pelindungan Data Pribadi.">
     <x-page-hero title="Kebijakan Privasi" :crumbs="[['label' => 'Kebijakan Privasi']]">
-        <p class="mt-2 text-sm text-white/70">Terakhir diperbarui: 9 Desember 2026</p>
+        <p class="mt-2 text-sm text-white/70">Terakhir diperbarui: 10 Desember 2026</p>
     </x-page-hero>
 
     <main class="max-w-4xl mx-auto px-4 py-12 space-y-6">

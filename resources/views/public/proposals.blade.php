@@ -39,7 +39,7 @@
 
         {{-- Alur --}}
         <section>
-            <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Alur Pengajuan</h2>
+            <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Alur Pengajuan</h2>
             <ol class="mt-6 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 @foreach ($steps as $i => [$icon, $title, $desc])
                     <li class="bg-white rounded-lg shadow-sm p-5">
@@ -56,7 +56,7 @@
             {{-- Pantau usulan --}}
             <section id="pantau" class="lg:col-span-2 scroll-mt-20">
                 <div class="flex flex-wrap items-end justify-between gap-4">
-                    <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Pantau Usulan</h2>
+                    <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Pantau Usulan</h2>
                     <p class="text-sm text-slate-500 pb-3"><b>{{ angka($proposals->total()) }}</b> usulan
                         @if (array_filter($f)) · <a href="{{ route('proposals.index') }}#pantau" class="font-semibold text-navy-700 hover:underline">Reset</a> @endif
                     </p>

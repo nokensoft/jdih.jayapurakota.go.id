@@ -8,7 +8,7 @@
     {{-- Panel kiri: identitas --}}
     <aside class="hidden lg:flex flex-col justify-between bg-gradient-to-br from-navy-700 via-navy-800 to-navy-950 text-white p-12">
         <a href="{{ route('home') }}" class="flex items-center gap-4">
-            <img src="{{ asset('images/logo-kota-256.png') }}" alt="Logo Kota Jayapura" class="h-16 w-auto">
+            <img src="{{ asset('images/logo-jdihn-256.png') }}" alt="Logo JDIHN" class="h-16 w-16 p-1.5 rounded-full bg-[#fff]">
             <span class="text-3xl font-extrabold tracking-tight">JDIH Kota Jayapura</span>
         </a>
         <div>
@@ -25,7 +25,7 @@
     <main class="flex flex-col justify-center px-4 py-12">
         <div class="w-full max-w-sm mx-auto">
             <a href="{{ route('home') }}" class="lg:hidden flex items-center justify-center gap-3 mb-8">
-                <img src="{{ asset('images/logo-kota-256.png') }}" alt="Logo Kota Jayapura" class="h-12 w-auto">
+                <img src="{{ asset('images/logo-jdihn-256.png') }}" alt="Logo JDIHN" class="logo-main h-12 w-auto">
                 <span class="text-2xl font-extrabold tracking-tight text-navy-700">JDIH Kota Jayapura</span>
             </a>
 

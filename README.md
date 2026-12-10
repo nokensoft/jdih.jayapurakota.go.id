@@ -45,16 +45,25 @@ Kata sandi awal dapat diatur lewat `JDIH_ADMIN_PASSWORD` / `JDIH_OPERATOR_PASSWO
 ## Fitur
 
 **Situs publik**
-- Navigasi utama: Beranda, Profil, Produk Hukum (dropdown kategori), Usulan, Kontak.
-- Beranda: video latar, pencarian (jumlah hasil langsung), statistik, dokumen terbaru, kategori.
+- Navigasi utama: Beranda, Profil, Produk Hukum (dropdown kategori), Media, Statistik, Usulan, Kontak.
+- Beranda: slider gambar Kota Jayapura (fade + zoom halus), pencarian (jumlah hasil langsung), statistik, dokumen terbaru, kategori, Media terbaru.
 - Daftar dokumen (`/produk-hukum`) dengan filter kategori, tahun, status, urutan, dan paginasi.
 - Detail dokumen (`/produk-hukum/perda-30-2024`): metadata, abstrak, dasar hukum, relasi, pratinjau & unduh PDF
-  (jumlah unduhan tercatat).
+  (jumlah unduhan tercatat), tombol berbagi (WhatsApp, Facebook, X, Telegram, LinkedIn, Email, salin tautan). SEO: canonical,
+  meta description, gambar OG khusus produk hukum, data terstruktur schema.org Legislation; `/sitemap.xml` + `robots.txt`.
+- **Media** (`/media`): berita, pengumuman, artikel, dan panduan; satu postingan bisa di beberapa kategori, filter per
+  kategori & pencarian, isi Markdown dengan tangkapan layar, jumlah dibaca, tombol bagikan. 5 postingan awal (panduan publik, usulan OPD, profil, statistik).
+- **Statistik** (`/statistik`): grafik Chart.js + tabel data — jumlah per jenis, status keberlakuan, per tahun penetapan
+  (stacked), 10 dokumen paling banyak diunduh; filter per jenis.
 - **Usulan**: pantau usulan produk hukum OPD beserta riwayat prosesnya.
 - **Kontak**: formulir pesan (tersimpan di database → Pesan Masuk di panel; dibatasi 5 pesan / 10 menit).
 - Profil & FAQ, Prasyarat Penggunaan, Kebijakan Privasi, **Status Sistem** (pemeriksaan langsung basis data,
   pencarian, dan penyimpanan berkas).
-- Mode terang/gelap, tampilan ponsel. Tautan lama `*.html` dari prototype dialihkan (301) ke alamat baru.
+- Penghitung kunjungan dokumen & postingan: **Pengunjung** (perangkat unik, satu IP sekali; IP disimpan sebagai hash) dan
+  **Dilihat/Dibaca** (setiap kali dibuka); bot & petugas yang masuk tidak dihitung. Unduhan & dibaca direset ke 0 (10 Des 2026).
+- Di atas footer: **Tautan Terkait** (Pemkot Jayapura, JDIHN, JDIH BKN, Peraturan BPK, JDIH Kemnaker, JDIH KPU, JDIH MA) dan ajakan
+  mengunjungi portal jayapurakota.go.id. Tombol **kontak mengambang** kanan bawah dengan teks ajakan beranimasi.
+- Mode terang/gelap, tampilan ponsel tanpa scroll horizontal (diuji 320–390 px). Tautan lama `*.html` dari prototype dialihkan (301) ke alamat baru.
 
 **Panel pengelola** (`/admin`)
 - Ringkasan: total dokumen, unduhan, usulan menunggu, pesan baru, dokumen per kategori, terpopuler.
@@ -63,8 +72,10 @@ Kata sandi awal dapat diatur lewat `JDIH_ADMIN_PASSWORD` / `JDIH_OPERATOR_PASSWO
 - **Usulan OPD**: petugas mencatat usulan yang diterima → `Diajukan` (nomor `USL-tahun-urut`) →
   Dalam Pembahasan / Perlu Revisi → Ditetapkan / Ditolak; semua perubahan tercatat di riwayat.
   Usulan Ditetapkan dapat diterbitkan ke Produk Hukum. Berkas draf disimpan privat.
+- **Media**: tulis/ubah/hapus postingan, multi-kategori, sampul + gambar lampiran (tombol Sisipkan ke isi), draf / terbit /
+  terjadwal, pratinjau draf.
 - **Pesan Masuk** dari halaman Kontak.
-- Khusus admin: **Pengguna** (admin & operator), **Kategori** (urutan submenu), **OPD**, **Pengaturan** kontak.
+- Khusus admin: **Pengguna** (admin & operator), **Kategori** (urutan submenu), **Kategori Media**, **OPD**, **Pengaturan** kontak.
 - Profil Saya & ganti kata sandi, **Dokumentasi** panel sesuai peran.
 
 ## Data dokumen
@@ -84,25 +95,27 @@ Kata sandi awal dapat diatur lewat `JDIH_ADMIN_PASSWORD` / `JDIH_OPERATOR_PASSWO
 │   ├── Http/Controllers/Site/ # halaman publik
 │   ├── Http/Controllers/Admin/# panel pengelola
 │   ├── Http/Middleware/       # EnsureRole (role:admin), EnsureUserIsActive (active)
-│   ├── Models/                # Document, Category, Proposal, ProposalHistory, Opd, Message, Setting, User
+│   ├── Models/                # Document, Category, Post, PostCategory, Proposal, ProposalHistory, Opd, Message, Setting, User
 │   └── Support/SystemStatus.php
-├── config/jdih.php            # batas unggah, sandi awal, lokasi PDF seed, video beranda
+├── config/jdih.php            # batas unggah, sandi awal, lokasi PDF seed, gambar hero beranda, pimpinan daerah & Kabag Hukum di header (header_leaders, JDIH_OFFICIAL_*)
 ├── database/
 │   ├── database.sqlite        # (tidak di-commit)
-│   ├── migrations/, seeders/  # seeders/data/dokumen.json = metadata 122 dokumen
+│   ├── migrations/, seeders/  # seeders/data/dokumen.json = metadata 122 dokumen; seeders/data/media/ = gambar postingan awal
 ├── resources/
 │   ├── css/app.css            # Tailwind 4 (@theme warna navy/brand/orange) + pemetaan mode gelap
-│   ├── js/app.js              # Alpine, toast, dialog konfirmasi (data-confirm), dirtyForm
+│   ├── js/app.js              # Alpine, toast, dialog konfirmasi (data-confirm), dirtyForm, heroSlider
+│   ├── js/charts.js           # Chart.js halaman Statistik (dimuat dinamis bila ada <canvas data-chart>)
 │   └── views/                 # components/layouts/{public,admin}, public/, admin/, auth/
 ├── routes/web.php
 ├── storage/app/public/dokumen/   # PDF produk hukum (tidak di-commit)
+├── storage/app/public/media/     # gambar sampul & lampiran postingan Media (tidak di-commit)
 ├── storage/app/private/usulan/   # berkas draf usulan (privat, tidak di-commit)
 ├── tests/Feature/             # pengujian halaman publik & panel
 ├── _backup/prototype/         # prototype HTML v.1.0 + PDF asli + tools/impor-arsip-lama.mjs
 └── _project_management/       # administrasi proyek: anggaran, RAB, presentasi
 ```
 
-Teknologi: Laravel 12, SQLite, Vite 7, Tailwind CSS 4, Alpine.js 3, Font Awesome 7, Nunito Sans.
+Teknologi: Laravel 12, SQLite, Vite 7, Tailwind CSS 4, Alpine.js 3, Chart.js 4, Font Awesome 7, Nunito Sans.
 
 ## Catatan tayang (produksi)
 
@@ -112,6 +125,8 @@ Teknologi: Laravel 12, SQLite, Vite 7, Tailwind CSS 4, Alpine.js 3, Font Awesome
 - Folder `storage/` dan `bootstrap/cache/` harus dapat ditulis server web; `upload_max_filesize` dan
   `post_max_size` PHP minimal 32M.
 - Cadangkan `database/database.sqlite` dan `storage/app/` secara berkala.
+- `public/robots.txt` merujuk `https://jdih.jayapurakota.go.id/sitemap.xml`; ubah bila domain berbeda. Setelah tayang, daftarkan
+  sitemap di Google Search Console.
 
 ## Presentasi
 

@@ -7,6 +7,8 @@ use App\Enums\Role;
 use App\Models\Category;
 use App\Models\Document;
 use App\Models\Opd;
+use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Proposal;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,10 +65,10 @@ class AdminPanelTest extends TestCase
         $this->makeDocument();
         $op = User::factory()->create();
 
-        foreach (['admin.dashboard', 'admin.documents.index', 'admin.documents.create', 'admin.proposals.index', 'admin.proposals.create', 'admin.messages.index', 'admin.profile', 'admin.guide'] as $r) {
+        foreach (['admin.dashboard', 'admin.documents.index', 'admin.documents.create', 'admin.proposals.index', 'admin.proposals.create', 'admin.posts.index', 'admin.posts.create', 'admin.messages.index', 'admin.profile', 'admin.guide'] as $r) {
             $this->actingAs($op)->get(route($r))->assertOk();
         }
-        foreach (['admin.users.index', 'admin.categories.index', 'admin.opds.index', 'admin.settings'] as $r) {
+        foreach (['admin.users.index', 'admin.categories.index', 'admin.post-categories.index', 'admin.opds.index', 'admin.settings'] as $r) {
             $this->actingAs($op)->get(route($r))->assertForbidden();
         }
         $this->actingAs($op)->get(route('admin.dashboard'))->assertDontSee(route('admin.users.index'));
@@ -75,7 +77,7 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_open_all_pages(): void
     {
         $admin = User::factory()->admin()->create();
-        foreach (['admin.dashboard', 'admin.users.index', 'admin.users.create', 'admin.categories.index', 'admin.opds.index', 'admin.settings', 'admin.guide'] as $r) {
+        foreach (['admin.dashboard', 'admin.users.index', 'admin.users.create', 'admin.categories.index', 'admin.post-categories.index', 'admin.opds.index', 'admin.settings', 'admin.guide'] as $r) {
             $this->actingAs($admin)->get(route($r))->assertOk();
         }
         $this->actingAs($admin)->get(route('admin.users.edit', $admin))->assertOk();
@@ -276,5 +278,60 @@ class AdminPanelTest extends TestCase
 
         $this->actingAs($op)->patch(route('admin.messages.read', $m))->assertRedirect();
         $this->assertNotNull($m->fresh()->read_at);
+    }
+    // ------------------------------------------------------------ media
+
+    public function test_operator_writes_post_with_multiple_categories_and_images(): void
+    {
+        Storage::fake('public');
+        $this->seedPostCategories();
+        $op = User::factory()->create();
+        $ids = PostCategory::whereIn('slug', ['berita', 'panduan'])->pluck('id')->all();
+
+        $this->actingAs($op)->post(route('admin.posts.store'), ['title' => 'X', 'body' => 'Isi', 'status' => 'published'])
+            ->assertSessionHasErrors('category_ids');
+
+        $this->actingAs($op)->post(route('admin.posts.store'), [
+            'title' => 'Panduan Unduh PDF', 'body' => 'Langkah unduh.', 'status' => 'published', 'category_ids' => $ids,
+            'cover' => UploadedFile::fake()->image('sampul.jpg', 1280, 720),
+            'images' => [UploadedFile::fake()->image('Langkah 1.png', 800, 500)],
+        ])->assertRedirect();
+
+        $post = Post::where('slug', 'panduan-unduh-pdf')->firstOrFail();
+        $this->assertEqualsCanonicalizing($ids, $post->categories->modelKeys());
+        $this->assertTrue($post->isPublished());
+        $this->assertSame($op->id, $post->created_by);
+        Storage::disk('public')->assertExists($post->cover_path);
+        Storage::disk('public')->assertExists($post->mediaDir().'/langkah-1.png');
+        $this->assertCount(1, $post->attachments());
+        $this->actingAs($op)->get(route('admin.posts.edit', $post))->assertOk()->assertSee('langkah-1.png');
+
+        // Ubah: jadi draf, satu kategori, hapus gambar lampiran
+        $this->actingAs($op)->put(route('admin.posts.update', $post), [
+            'title' => 'Panduan Unduh PDF', 'body' => 'Langkah unduh.', 'status' => 'draft', 'category_ids' => [$ids[0]],
+        ])->assertRedirect();
+        $this->assertFalse($post->fresh()->isPublished());
+        $this->assertCount(1, $post->fresh()->categories);
+        $this->actingAs($op)->delete(route('admin.posts.image.destroy', [$post, 'langkah-1.png']))->assertRedirect();
+        Storage::disk('public')->assertMissing($post->mediaDir().'/langkah-1.png');
+
+        $this->actingAs($op)->delete(route('admin.posts.destroy', $post))->assertRedirect();
+        $this->assertModelMissing($post);
+        Storage::disk('public')->assertMissing($post->cover_path);
+    }
+
+    public function test_admin_manages_post_categories(): void
+    {
+        $this->seedPostCategories();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('admin.post-categories.store'), ['name' => 'Siaran Pers'])->assertRedirect();
+        $this->assertDatabaseHas('post_categories', ['slug' => 'siaran-pers', 'sort_order' => 5]);
+
+        $this->makePost([], ['berita']);
+        $berita = PostCategory::where('slug', 'berita')->first();
+        $this->actingAs($admin)->delete(route('admin.post-categories.destroy', $berita))->assertRedirect();
+        $this->assertModelExists($berita);
+        $this->actingAs(User::factory()->create())->post(route('admin.post-categories.store'), ['name' => 'Y'])->assertForbidden();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DocumentStatus;
+use App\Models\Concerns\RecordsVisits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,8 @@ use Illuminate\Support\Str;
  */
 class Document extends Model
 {
+    use RecordsVisits;
+
     public const DISK = 'public';
 
     protected $fillable = [
@@ -37,6 +40,8 @@ class Document extends Model
             'is_legacy' => 'boolean',
             'year' => 'integer',
             'downloads' => 'integer',
+            'views' => 'integer',
+            'visitors' => 'integer',
             'file_size' => 'integer',
             'pages' => 'integer',
         ];
@@ -172,5 +177,84 @@ class Document extends Model
     public function fieldLabel(): ?string
     {
         return $this->field ? Str::ucfirst(Str::lower($this->field)) : null;
+    }
+
+    // ------------------------------------------------------------------ SEO (halaman detail)
+
+    /** "Peraturan Daerah Nomor 3 Tahun 2025" — identitas singkat dokumen. */
+    public function identifier(): string
+    {
+        return trim($this->category?->name.' Nomor '.($this->number ?: '-').' Tahun '.$this->year);
+    }
+
+    /** Meta description: judul lengkap + status + tanggal penetapan + ajakan (unduh PDF bila berkas tersedia). */
+    public function seoDescription(): string
+    {
+        $parts = [rtrim($this->title, '. ').'.'];
+        $parts[] = 'Status: '.($this->status?->value ?? '-').($this->date ? ', ditetapkan '.tgl($this->date) : '').'.';
+        $parts[] = ($this->hasFile() ? 'Baca dan unduh PDF gratis' : 'Lihat informasi dokumen').' di JDIH Kota Jayapura.';
+
+        return Str::limit(implode(' ', $parts), 300);
+    }
+
+    /**
+     * Data terstruktur JSON-LD (schema.org Legislation + BreadcrumbList) untuk mesin pencari.
+     * Berkas mengarah ke route pratinjau (documents.file) agar perayap tidak menambah hitungan unduhan.
+     */
+    public function structuredData(): array
+    {
+        $url = route('documents.show', $this);
+        $publisher = [
+            '@type' => 'GovernmentOrganization',
+            'name' => 'JDIH Kota Jayapura — Bagian Hukum Sekretariat Daerah Kota Jayapura',
+            'url' => route('home'),
+            'logo' => asset('images/logo-jdihn-256.png'),
+        ];
+
+        $legislation = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Legislation',
+            '@id' => $url.'#dokumen',
+            'name' => $this->title,
+            'url' => $url,
+            'legislationIdentifier' => $this->identifier(),
+            'legislationType' => $this->category?->name,
+            'legislationDate' => $this->date?->toDateString(),
+            'datePublished' => ($this->date_promulgated ?? $this->date)?->toDateString(),
+            'legislationLegalForce' => match ($this->status) {
+                DocumentStatus::Berlaku => 'https://schema.org/InForce',
+                DocumentStatus::Diubah => 'https://schema.org/PartiallyInForce',
+                DocumentStatus::Dicabut => 'https://schema.org/NotInForce',
+                default => null,
+            },
+            'legislationJurisdiction' => ['@type' => 'AdministrativeArea', 'name' => 'Kota Jayapura'],
+            'legislationPassedBy' => ['@type' => 'GovernmentOrganization', 'name' => 'Pemerintah Kota Jayapura'],
+            'abstract' => $this->description ?: null,
+            'about' => $this->subject ?: null,
+            'keywords' => implode(', ', array_filter([$this->category?->name, $this->subject, $this->fieldLabel(), 'Kota Jayapura'])),
+            'inLanguage' => 'id',
+            'isAccessibleForFree' => true,
+            'image' => asset('images/og-produk-hukum.jpg'),
+            'publisher' => $publisher,
+            'encoding' => $this->hasFile() ? [
+                '@type' => 'MediaObject',
+                'encodingFormat' => 'application/pdf',
+                'contentUrl' => route('documents.file', $this),
+                'contentSize' => ukuran_berkas($this->file_size),
+            ] : null,
+        ], fn ($v) => $v !== null && $v !== '');
+
+        $breadcrumb = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => collect([
+                ['Beranda', route('home')],
+                ['Produk Hukum', route('documents.index')],
+                [$this->category?->name, route('documents.index', ['kategori' => $this->category?->code])],
+                [$this->identifier(), $url],
+            ])->map(fn ($c, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $c[0], 'item' => $c[1]])->all(),
+        ];
+
+        return [$legislation, $breadcrumb];
     }
 }

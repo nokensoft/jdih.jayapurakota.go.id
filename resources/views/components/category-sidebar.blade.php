@@ -1,5 +1,5 @@
 @props(['categories', 'active' => null, 'total' => null])
-<div class="bg-white rounded-lg shadow-sm p-6 lg:sticky lg:top-20">
+<div class="bg-white rounded-lg shadow-sm p-6">
     <h3 class="text-xl font-extrabold text-navy-800 pb-3 border-b border-slate-200">Kategori Hukum</h3>
     <ul class="mt-2 divide-y divide-slate-100">
         @if (! is_null($total))

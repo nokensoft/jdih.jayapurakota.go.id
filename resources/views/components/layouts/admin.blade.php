@@ -1,7 +1,7 @@
 @props(['title' => 'Panel', 'menu' => null])
 {{--
-    Layout panel pengelola. Menu bersama (admin & operator): Ringkasan, Dokumen, Usulan OPD, Pesan Masuk.
-    Menu khusus admin (@can('admin')): OPD, Kategori, Pengguna, Pengaturan.
+    Layout panel pengelola. Menu bersama (admin & operator): Ringkasan, Dokumen, Usulan OPD, Media, Pesan Masuk.
+    Menu khusus admin (@can('admin')): OPD, Kategori, Kategori Media, Pengguna, Pengaturan.
     Menu akun (Profil Saya, Lihat Situs, Keluar) ada di dropdown profil kanan atas.
     Sidebar dapat diciutkan (disimpan di localStorage "jdih_sidebar_collapsed").
 --}}
@@ -12,6 +12,7 @@
             ['id' => 'ringkasan', 'label' => 'Ringkasan', 'icon' => 'fa-solid fa-gauge', 'href' => route('admin.dashboard')],
             ['id' => 'dokumen', 'label' => 'Dokumen', 'icon' => 'fa-solid fa-file-lines', 'href' => route('admin.documents.index')],
             ['id' => 'usulan', 'label' => 'Usulan OPD', 'icon' => 'fa-solid fa-inbox', 'href' => route('admin.proposals.index'), 'badge' => $badges['usulan']],
+            ['id' => 'media', 'label' => 'Media', 'icon' => 'fa-solid fa-newspaper', 'href' => route('admin.posts.index')],
             ['id' => 'pesan', 'label' => 'Pesan Masuk', 'icon' => 'fa-solid fa-envelope', 'href' => route('admin.messages.index'), 'badge' => $badges['pesan']],
         ]],
     ];
@@ -19,6 +20,7 @@
         $groups[] = ['label' => 'Administrasi', 'items' => [
             ['id' => 'opd', 'label' => 'OPD', 'icon' => 'fa-solid fa-building-columns', 'href' => route('admin.opds.index')],
             ['id' => 'kategori', 'label' => 'Kategori', 'icon' => 'fa-solid fa-tags', 'href' => route('admin.categories.index')],
+            ['id' => 'kategori-media', 'label' => 'Kategori Media', 'icon' => 'fa-solid fa-folder-tree', 'href' => route('admin.post-categories.index')],
             ['id' => 'pengguna', 'label' => 'Pengguna', 'icon' => 'fa-solid fa-users', 'href' => route('admin.users.index')],
             ['id' => 'pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-solid fa-gear', 'href' => route('admin.settings')],
         ]];
@@ -39,7 +41,7 @@
     <aside class="fixed lg:sticky top-0 z-50 h-screen shrink-0 bg-navy-950 text-white flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0"
            :class="[side ? 'translate-x-0' : '', mini ? 'lg:w-20' : 'lg:w-64', 'w-64']">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-5 h-16 border-b border-white/10 shrink-0">
-            <img src="{{ asset('images/logo-kota-256.png') }}" alt="Logo Kota Jayapura" class="h-9 w-auto shrink-0">
+            <img src="{{ asset('images/logo-jdihn-256.png') }}" alt="Logo JDIHN" class="h-9 w-9 p-0.5 rounded-full bg-[#fff] shrink-0">
             <span class="leading-tight" :class="mini && 'lg:hidden'">
                 <span class="block font-extrabold">JDIH Kota Jayapura</span>
                 <span class="block text-xs text-white/60">Panel Pengelola</span>

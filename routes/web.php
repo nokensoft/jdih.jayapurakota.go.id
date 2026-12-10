@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [Site\HomeController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', Site\SitemapController::class)->name('sitemap');
 Route::get('/profil', [Site\PageController::class, 'profile'])->name('profile');
 Route::get('/prasyarat', [Site\PageController::class, 'terms'])->name('terms');
 Route::get('/privasi', [Site\PageController::class, 'privacy'])->name('privacy');
@@ -21,6 +22,11 @@ Route::get('/produk-hukum/hitung', [Site\DocumentController::class, 'count'])->n
 Route::get('/produk-hukum/{document}', [Site\DocumentController::class, 'show'])->name('documents.show');
 Route::get('/produk-hukum/{document}/unduh', [Site\DocumentController::class, 'download'])->name('documents.download');
 Route::get('/produk-hukum/{document}/berkas', [Site\DocumentController::class, 'file'])->name('documents.file');
+
+Route::get('/media', [Site\MediaController::class, 'index'])->name('media.index');
+Route::get('/media/{post}', [Site\MediaController::class, 'show'])->name('media.show');
+
+Route::get('/statistik', [Site\StatisticController::class, 'index'])->name('statistics');
 
 Route::get('/usulan', [Site\ProposalController::class, 'index'])->name('proposals.index');
 
@@ -61,6 +67,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
     Route::get('usulan/{proposal}/berkas', [Admin\ProposalController::class, 'file'])->name('proposals.file');
     Route::get('usulan/{proposal}/terbitkan', [Admin\ProposalController::class, 'publish'])->name('proposals.publish');
 
+    // Media (berita, pengumuman, artikel, panduan)
+    Route::resource('media', Admin\PostController::class)
+        ->except('show')->parameters(['media' => 'post'])->names('posts');
+    Route::delete('media/{post}/gambar/{name}', [Admin\PostController::class, 'destroyImage'])
+        ->where('name', '[A-Za-z0-9._-]+')->name('posts.image.destroy');
+
     // Pesan masuk
     Route::get('pesan', [Admin\MessageController::class, 'index'])->name('messages.index');
     Route::patch('pesan/{message}/baca', [Admin\MessageController::class, 'toggleRead'])->name('messages.read');
@@ -84,6 +96,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
         Route::post('kategori/{category}/pindah/{direction}', [Admin\CategoryController::class, 'move'])
             ->whereIn('direction', ['naik', 'turun'])->name('categories.move');
         Route::delete('kategori/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+
+        Route::get('kategori-media', [Admin\PostCategoryController::class, 'index'])->name('post-categories.index');
+        Route::post('kategori-media', [Admin\PostCategoryController::class, 'store'])->name('post-categories.store');
+        Route::put('kategori-media/{postCategory}', [Admin\PostCategoryController::class, 'update'])->name('post-categories.update');
+        Route::post('kategori-media/{postCategory}/pindah/{direction}', [Admin\PostCategoryController::class, 'move'])
+            ->whereIn('direction', ['naik', 'turun'])->name('post-categories.move');
+        Route::delete('kategori-media/{postCategory}', [Admin\PostCategoryController::class, 'destroy'])->name('post-categories.destroy');
 
         Route::get('opd', [Admin\OpdController::class, 'index'])->name('opds.index');
         Route::post('opd', [Admin\OpdController::class, 'store'])->name('opds.store');

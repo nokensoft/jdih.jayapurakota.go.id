@@ -16,7 +16,22 @@
     $hasFile = $doc->hasFile();
 @endphp
 <x-layouts.public menu="produk" :title="$doc->title" :active-cat="$doc->category->code"
-                  :description="\Illuminate\Support\Str::limit($doc->description ?: $doc->title, 200)">
+                  :description="$doc->seoDescription()" :canonical="route('documents.show', $doc)" og-type="article"
+                  :image="asset('images/og-produk-hukum.jpg')" :image-alt="'Produk Hukum Kota Jayapura — '.$doc->identifier()"
+                  :robots="$doc->is_sample ? 'noindex, follow' : null">
+    <x-slot:head>
+        @if ($doc->date)
+            <meta property="article:published_time" content="{{ $doc->date->toDateString() }}">
+        @endif
+        <meta property="article:modified_time" content="{{ $doc->updated_at?->toIso8601String() }}">
+        <meta property="article:section" content="{{ $doc->category->name }}">
+        @foreach (array_filter([$doc->subject, $doc->fieldLabel()]) as $tag)
+            <meta property="article:tag" content="{{ $tag }}">
+        @endforeach
+        @foreach ($doc->structuredData() as $ld)
+            <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+        @endforeach
+    </x-slot:head>
 
     <x-page-hero :title="$doc->title" :crumbs="[
         ['label' => 'Produk Hukum', 'href' => route('documents.index')],
@@ -115,14 +130,22 @@
                         @endif
                     </div>
                 </div>
-                <p class="mt-4 text-sm text-slate-500"><i class="fa-solid fa-download mr-1.5"></i>{{ angka($doc->downloads) }} kali diunduh</p>
+                {{-- Pengunjung = perangkat unik (1 IP dihitung sekali); Dilihat = setiap kali halaman dibuka --}}
+                <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
+                    @foreach ([['Pengunjung', $doc->visitors, 'fa-solid fa-user-group'], ['Dilihat', $doc->views, 'fa-regular fa-eye'], ['Diunduh', $doc->downloads, 'fa-solid fa-download']] as [$lbl, $val, $ic])
+                        <div class="rounded-md bg-slate-50 px-1 py-2.5">
+                            <dd class="font-extrabold text-navy-800">{{ angka($val) }}</dd>
+                            <dt class="text-[11px] text-slate-500"><i class="{{ $ic }} mr-1"></i>{{ $lbl }}</dt>
+                        </div>
+                    @endforeach
+                </dl>
                 <a href="{{ route('documents.download', $doc) }}" class="mt-4 block text-center w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded">
                     <i class="fa-solid fa-file-arrow-down mr-2"></i>Unduh PDF
                 </a>
-                <button type="button" x-data="copyLink(@js(route('documents.show', $doc)))" @click="copy()"
-                        class="mt-3 w-full border border-slate-200 hover:border-navy-700 hover:text-navy-700 font-bold py-3 rounded">
-                    <i class="fa-solid fa-link mr-2"></i>Salin Tautan
-                </button>
+                <div class="mt-5 pt-5 border-t border-slate-100">
+                    <p class="text-sm font-extrabold text-navy-800 mb-3"><i class="fa-solid fa-share-nodes mr-1.5"></i>Bagikan Dokumen</p>
+                    <x-share-buttons :url="route('documents.show', $doc)" :title="$doc->title" label="" />
+                </div>
                 @auth
                     <a href="{{ route('admin.documents.edit', $doc) }}" class="mt-3 block text-center text-sm font-bold text-navy-700 hover:underline"><i class="fa-solid fa-pen mr-1.5"></i>Ubah di panel</a>
                 @endauth

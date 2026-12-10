@@ -13,7 +13,7 @@
 
     <main class="max-w-4xl mx-auto px-4 py-12 space-y-10">
         <section class="bg-white rounded-lg shadow-sm p-6 sm:p-8">
-            <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Tentang JDIH</h2>
+            <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Tentang JDIH</h2>
             <p class="mt-5 leading-relaxed">
                 Jaringan Dokumentasi dan Informasi Hukum (JDIH) Kota Jayapura merupakan wadah pendayagunaan bersama atas dokumen
                 hukum di lingkungan Pemerintah Kota Jayapura secara tertib, terpadu, dan berkesinambungan, serta sarana pemberian
@@ -22,7 +22,7 @@
         </section>
 
         <section class="bg-white rounded-lg shadow-sm p-6 sm:p-8">
-            <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Dasar Hukum</h2>
+            <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Dasar Hukum</h2>
             <ul class="mt-5 space-y-3">
                 <li class="flex gap-3"><i class="fa-solid fa-scale-balanced text-orange-500 mt-1"></i>
                     Peraturan Presiden Nomor 33 Tahun 2012 tentang Jaringan Dokumentasi dan Informasi Hukum Nasional.</li>
@@ -32,7 +32,7 @@
         </section>
 
         <section id="faq" class="bg-white rounded-lg shadow-sm p-6 sm:p-8 scroll-mt-20" x-data="{ open: 0 }">
-            <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Bantuan / FAQ</h2>
+            <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Bantuan / FAQ</h2>
             <div class="mt-5 divide-y divide-slate-100">
                 @foreach ($faq as $i => [$q, $a])
                     <div>

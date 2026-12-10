@@ -70,6 +70,7 @@
 
         <aside>
             <x-category-sidebar :categories="$categories" :active="$f['kategori']" :total="$total" />
+            <x-latest-posts :posts="$posts" />
         </aside>
     </main>
 </x-layouts.public>

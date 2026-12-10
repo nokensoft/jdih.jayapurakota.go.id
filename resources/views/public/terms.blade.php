@@ -39,7 +39,7 @@
             </div>
         </aside>
 
-        <article class="lg:col-span-3 space-y-6">
+        <article class="lg:col-span-3 space-y-6 min-w-0">
             <div class="bg-brand-50 text-navy-800 text-sm rounded-lg px-5 py-4">
                 <i class="fa-solid fa-circle-info mr-1.5"></i>
                 Dengan mengakses dan menggunakan situs JDIH Kota Jayapura, Anda dianggap telah membaca, memahami, dan menyetujui prasyarat penggunaan berikut.

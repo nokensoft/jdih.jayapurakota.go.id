@@ -6,6 +6,8 @@ use App\Enums\DocumentStatus;
 use App\Models\Category;
 use App\Models\Document;
 use App\Models\Opd;
+use App\Models\Post;
+use App\Models\PostCategory;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -23,6 +25,26 @@ abstract class TestCase extends BaseTestCase
             Category::create(['code' => $code, 'name' => $name, 'sort_order' => $i + 1]);
         }
         Opd::create(['code' => 'DINKES', 'name' => 'Dinas Kesehatan']);
+    }
+
+    /** Kategori Media: Berita, Pengumuman, Artikel, Panduan. */
+    protected function seedPostCategories(): void
+    {
+        foreach (['Berita', 'Pengumuman', 'Artikel', 'Panduan'] as $i => $name) {
+            PostCategory::create(['name' => $name, 'slug' => strtolower($name), 'sort_order' => $i + 1]);
+        }
+    }
+
+    /** Postingan Media; $categories = slug kategori. */
+    protected function makePost(array $attrs = [], array $categories = ['berita']): Post
+    {
+        $post = Post::create(array_merge([
+            'slug' => 'jdih-tampil-baru', 'title' => 'JDIH Tampil Baru', 'body' => "Isi **tebal** berita.\n\n<script>alert(1)</script>",
+            'status' => Post::PUBLISHED, 'published_at' => now()->subDay(),
+        ], $attrs));
+        $post->categories()->sync(PostCategory::whereIn('slug', $categories)->pluck('id'));
+
+        return $post;
     }
 
     protected function makeDocument(array $attrs = []): Document

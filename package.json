@@ -18,7 +18,8 @@
         "@alpinejs/collapse": "^3.17.6",
         "@fontsource/nunito-sans": "^5.3.1",
         "@fortawesome/fontawesome-free": "^7.3.1",
-        "alpinejs": "^3.17.6"
+        "alpinejs": "^3.17.6",
+        "chart.js": "^4.6.3"
     },
     "name": "jdih-kota-jayapura",
     "engines": {

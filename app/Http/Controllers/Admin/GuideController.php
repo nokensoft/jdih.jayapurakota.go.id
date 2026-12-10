@@ -17,7 +17,7 @@ class GuideController extends Controller
         $guide = [
             ['id' => 'mulai', 'icon' => 'fa-solid fa-flag', 'title' => 'Memulai', 'items' => [
                 'Masuk lewat tautan "Masuk Petugas" di bagian bawah footer situs (kanan Status Sistem) atau alamat /masuk memakai nama pengguna dan kata sandi dari admin.',
-                'Menu kiri: Ringkasan, Dokumen, Usulan OPD, Pesan Masuk. Admin juga melihat OPD, Kategori, Pengguna, dan Pengaturan.',
+                'Menu kiri: Ringkasan, Dokumen, Usulan OPD, Media, Pesan Masuk. Admin juga melihat OPD, Kategori, Kategori Media, Pengguna, dan Pengaturan.',
                 'Menu akun (Profil Saya, Lihat Situs, Keluar) ada di kanan atas. Sidebar dapat diciutkan lewat tombol "Ciutkan".',
                 'Lencana oranye di menu menunjukkan usulan yang menunggu tindak lanjut dan pesan yang belum dibaca.',
                 'Formulir yang sudah diubah akan meminta konfirmasi bila Anda menekan Batal atau Kembali sebelum menyimpan.',
@@ -30,7 +30,7 @@ class GuideController extends Controller
                 'Status Berlaku / Diubah / Dicabut tampil sebagai label di situs. Catat peraturan pengubah/pencabut di kolom Relasi.',
                 'Centang "dokumen contoh" untuk data yang belum memiliki naskah asli; dokumen berlabel "Contoh" di situs.',
                 'Hapus berkas PDF saja lewat ikon tempat sampah di kotak Berkas PDF; hapus dokumen beserta berkas dari daftar dokumen.',
-                'Jumlah unduhan bertambah setiap kali pengunjung menekan Unduh di situs.',
+                'Kolom Pengunjung = perangkat unik (satu alamat IP dihitung sekali per dokumen), Dilihat = setiap kali halaman detail dibuka, Unduhan = setiap kali tombol Unduh ditekan. Bot/perayap dan petugas yang sedang masuk tidak dihitung.',
             ]],
             ['id' => 'usulan', 'icon' => 'fa-solid fa-inbox', 'title' => 'Usulan Produk Hukum OPD', 'items' => [
                 'Catat Usulan saat menerima usulan dari OPD: pilih OPD, jenis (Perda/Perwali/Kepwali/SE), judul, latar belakang, dan berkas draf.',
@@ -40,6 +40,15 @@ class GuideController extends Controller
                 'Riwayat status tampil di halaman publik Usulan agar OPD dan masyarakat dapat memantau. Berkas draf bersifat privat (hanya petugas).',
                 'Usulan Ditetapkan → "Terbitkan ke Produk Hukum" membuka formulir dokumen yang terisi dari usulan; setelah disimpan, usulan tertaut ke dokumen.',
                 'Usulan yang sudah Ditetapkan atau Ditolak tidak dapat diubah lagi.',
+            ]],
+            ['id' => 'media', 'icon' => 'fa-solid fa-newspaper', 'title' => 'Media (Berita, Pengumuman, Artikel, Panduan)', 'items' => [
+                'Tulis Postingan: isi judul, ringkasan (opsional), isi, dan pilih minimal satu kategori — satu postingan boleh masuk beberapa kategori sekaligus, mis. Berita dan Pengumuman.',
+                'Isi ditulis dengan format Markdown: ## subjudul, **tebal**, - butir, 1. langkah, [teks](alamat), > catatan. Kode HTML tidak diproses. Panduan singkat ada di bawah kolom Isi.',
+                'Gambar Sampul tampil di kartu postingan dan saat tautan dibagikan (rasio 16:9 disarankan). Gambar Lampiran (tangkapan layar/foto, maks. 4 MB) diunggah lalu disimpan; tekan Sisipkan untuk menaruhnya di posisi kursor pada isi.',
+                'Pilih Terbitkan atau Simpan draf. Tanggal terbit di masa depan membuat postingan Terjadwal dan baru tampil pada tanggal tersebut.',
+                'Draf dan postingan terjadwal dapat dipratinjau lewat ikon mata selama Anda masuk; publik belum dapat melihatnya.',
+                'Alamat postingan dibentuk dari judul (/media/judul-postingan). Saat mengubah judul, centang "Perbarui alamat" hanya bila perlu, karena tautan lama tidak berlaku lagi.',
+                'Postingan terbaru tampil di beranda (Media Terbaru) dan di menu Media situs; kolom Pengunjung menghitung perangkat unik (satu IP sekali per postingan), Dibaca bertambah setiap kali postingan terbit dibuka; petugas yang masuk tidak dihitung.',
             ]],
             ['id' => 'pesan', 'icon' => 'fa-solid fa-envelope', 'title' => 'Pesan Masuk', 'items' => [
                 'Pesan dari formulir Kontak situs masuk ke sini. Pesan baru ditandai garis oranye.',
@@ -55,16 +64,17 @@ class GuideController extends Controller
                 'Nonaktifkan akun untuk mencabut akses tanpa menghapus jejak; atur ulang kata sandi bila petugas lupa.',
                 'Pengaman: Anda tidak dapat menghapus, menurunkan peran, atau menonaktifkan akun sendiri, dan minimal harus ada satu admin aktif.',
             ]],
-            ['id' => 'master', 'icon' => 'fa-solid fa-tags', 'title' => 'Kategori & OPD', 'admin' => true, 'items' => [
+            ['id' => 'master', 'icon' => 'fa-solid fa-tags', 'title' => 'Kategori, Kategori Media & OPD', 'admin' => true, 'items' => [
                 'Kategori tampil sebagai submenu Produk Hukum sesuai urutan; ubah urutan dengan tombol panah.',
-                'Kategori yang masih dipakai dokumen/usulan dan OPD yang memiliki usulan tidak dapat dihapus.',
+                'Kategori Media (Berita, Pengumuman, Artikel, Panduan, ...) tampil sebagai tab filter di halaman Media sesuai urutan. Slug dibuat otomatis dari nama bila dikosongkan.',
+                'Kategori yang masih dipakai dokumen/usulan, kategori media yang masih dipakai postingan, dan OPD yang memiliki usulan tidak dapat dihapus.',
                 'Ubah nama atau kode lewat ikon pensil pada baris.',
             ]],
             ['id' => 'pengaturan', 'icon' => 'fa-solid fa-gear', 'title' => 'Pengaturan Situs', 'admin' => true, 'items' => [
                 'Telepon, email, dan alamat JDIH tampil di topbar, footer, dan halaman Kontak.',
             ]],
             ['id' => 'teknis', 'icon' => 'fa-solid fa-server', 'title' => 'Catatan Teknis', 'admin' => true, 'items' => [
-                'Data tersimpan di database/database.sqlite; berkas PDF di storage/app/public/dokumen, berkas draf usulan di storage/app/private/usulan.',
+                'Data tersimpan di database/database.sqlite; berkas PDF di storage/app/public/dokumen, gambar Media di storage/app/public/media, berkas draf usulan di storage/app/private/usulan.',
                 'Cadangkan kedua lokasi tersebut secara berkala.',
                 'Halaman Status Sistem memeriksa basis data, pencarian, dan penyimpanan berkas secara langsung.',
             ]],

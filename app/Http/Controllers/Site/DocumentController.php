@@ -6,6 +6,8 @@ use App\Enums\DocumentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Document;
+use App\Models\Post;
+use App\Models\Visit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +38,7 @@ class DocumentController extends Controller
             'statuses' => DocumentStatus::values(),
             'categories' => Category::menu()->map(fn ($c) => tap(clone $c, fn ($x) => $x->total = (int) ($counts[$c->id] ?? 0))),
             'total' => $counts->sum(),
+            'posts' => Post::published()->latestFirst()->limit(3)->get(),
         ]);
     }
 
@@ -45,8 +48,9 @@ class DocumentController extends Controller
         return response()->json(['count' => Document::filter($this->filters($request))->count()]);
     }
 
-    public function show(Document $document): View
+    public function show(Request $request, Document $document): View
     {
+        $document->recordVisit($request); // dilihat +1, pengunjung +1 hanya untuk perangkat (IP) baru
         $document->load('category');
 
         return view('public.documents.show', [
@@ -57,7 +61,7 @@ class DocumentController extends Controller
     }
 
     /** Unduh PDF + catat jumlah unduhan. */
-    public function download(Document $document): StreamedResponse|RedirectResponse
+    public function download(Request $request, Document $document): StreamedResponse|RedirectResponse
     {
         if (! $document->hasFile()) {
             return redirect()->route('documents.show', $document)
@@ -65,7 +69,9 @@ class DocumentController extends Controller
                     ? 'Berkas belum tersedia — dokumen ini masih contoh.'
                     : 'Berkas dokumen ini belum tersedia.');
         }
-        $document->increment('downloads');
+        if (! Visit::isBot($request->userAgent())) {
+            $document->bumpCounter('downloads');
+        }
 
         return Storage::disk(Document::DISK)->download($document->file_path, $document->fileName());
     }

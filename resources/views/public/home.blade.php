@@ -1,20 +1,38 @@
 <x-layouts.public menu="beranda" :canonical="route('home')">
-    @php $vid = config('jdih.hero_video_id'); @endphp
+    @php $heroImages = array_values(config('jdih.hero_images', [])); @endphp
 
-    {{-- HERO: video latar YouTube tanpa suara & berulang; judul hanya untuk pembaca layar; tanpa overlay biru --}}
-    <section class="relative overflow-hidden bg-navy-950 text-white">
-        <div class="hero-media absolute inset-0 pointer-events-none" aria-hidden="true">
-            <iframe class="hero-video" tabindex="-1" title="Video latar Kota Jayapura"
-                    src="https://www.youtube-nocookie.com/embed/{{ $vid }}?autoplay=1&mute=1&loop=1&playlist={{ $vid }}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1"
-                    allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    {{-- HERO: slider gambar Kota Jayapura (fade + zoom in/out halus); judul hanya untuk pembaca layar; tanpa overlay biru --}}
+    <section class="relative overflow-hidden bg-navy-950 text-white" x-data="heroSlider({{ count($heroImages) }})">
+        <div class="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+            @foreach ($heroImages as $i => $src)
+                <img src="{{ asset($src) }}" alt="" decoding="async"
+                     fetchpriority="{{ $i === 0 ? 'high' : 'low' }}" loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
+                     class="hero-slide {{ $i % 2 ? 'zoom-out' : '' }} {{ $i === 0 ? 'is-active' : '' }}"
+                     :class="{ 'is-active': active === {{ $i }}, 'is-zoom': zoom === {{ $i }} }">
+            @endforeach
         </div>
+        {{-- Bayangan gelap tipis dari kiri agar teks terbaca (bukan overlay biru) --}}
+        <div class="absolute inset-y-0 left-0 w-full md:w-2/3 bg-gradient-to-r from-black/65 via-black/35 to-transparent pointer-events-none"></div>
         <div class="hero-fade absolute inset-x-0 bottom-0 h-24 lg:h-32 pointer-events-none"></div>
         <h1 class="sr-only">JDIH Kota Jayapura — Pusat Dokumentasi Hukum Terpadu</h1>
-        <div class="relative h-[360px] sm:h-[440px] lg:h-[520px]"></div>
-        <a href="https://www.youtube.com/watch?v={{ $vid }}" target="_blank" rel="noopener"
-           class="absolute right-4 bottom-32 lg:bottom-36 hidden sm:inline-flex items-center gap-2 text-xs font-bold text-white/80 hover:text-white bg-black/30 hover:bg-black/50 rounded-full px-3 py-1.5">
-            <i class="fa-brands fa-youtube text-red-500"></i>Tonton dengan suara
-        </a>
+        {{-- Kiri: 2 baris teks; kanan: logo Kota Jayapura melayang (.hero-float). Bawah diberi ruang untuk kotak pencarian. --}}
+        <div class="relative h-[360px] sm:h-[440px] lg:h-[520px] max-w-6xl mx-auto px-4 pb-28 lg:pb-32 flex items-center justify-between gap-6">
+            <div class="hero-text max-w-xl">
+                <p class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">Jaringan Dokumentasi dan Informasi Hukum</p>
+                <p class="mt-3 sm:mt-4 text-base sm:text-xl lg:text-2xl font-semibold text-orange-300">Bagian Hukum Sekretariat Daerah Kota Jayapura</p>
+            </div>
+            <img src="{{ asset('images/logo-kota-560.webp') }}" alt="Logo Kota Jayapura" width="221" height="280"
+                 class="hero-float hidden sm:block h-44 lg:h-64 w-auto shrink-0">
+        </div>
+        @if (count($heroImages) > 1)
+            <div class="absolute right-4 bottom-32 lg:bottom-36 hidden sm:flex items-center gap-2 bg-black/25 rounded-full px-3 py-2">
+                @foreach ($heroImages as $i => $src)
+                    <button type="button" @click="pick({{ $i }})" aria-label="Tampilkan gambar {{ $i + 1 }}"
+                            class="h-2.5 rounded-full transition-all duration-300"
+                            :class="active === {{ $i }} ? 'w-6 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'"></button>
+                @endforeach
+            </div>
+        @endif
     </section>
 
     {{-- PENCARIAN: kata kunci | kategori | tombol cari — melayang di antara hero dan konten --}}
@@ -59,7 +77,12 @@
     <main class="max-w-6xl mx-auto px-4 py-12 grid lg:grid-cols-3 gap-8">
         <div class="lg:col-span-2 space-y-12">
             <section>
-                <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Statistik Dokumen Hukum</h2>
+                <div class="flex items-end justify-between gap-4">
+                    <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Statistik Dokumen Hukum</h2>
+                    <a href="{{ route('statistics') }}" class="text-sm font-bold text-navy-700 hover:underline pb-3 whitespace-nowrap">
+                        Statistik lengkap <i class="fa-solid fa-chart-column ml-1"></i>
+                    </a>
+                </div>
                 <div class="mt-6 grid sm:grid-cols-3 gap-5">
                     @foreach ($stats as $s)
                         <a href="{{ $s['href'] }}" class="block bg-white rounded-lg shadow-sm border-l-4 border-navy-800 py-7 text-center hover:shadow-md transition-shadow">
@@ -72,7 +95,7 @@
 
             <section>
                 <div class="flex items-end justify-between gap-4">
-                    <h2 class="inline-block text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Dokumen Terbaru</h2>
+                    <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Dokumen Terbaru</h2>
                     <a href="{{ route('documents.index') }}" class="text-sm font-bold text-navy-700 hover:underline pb-3 whitespace-nowrap">
                         Lihat semua <i class="fa-solid fa-arrow-right ml-1"></i>
                     </a>
@@ -89,6 +112,24 @@
 
         <aside>
             <x-category-sidebar :categories="$categories" />
+            <x-latest-posts :posts="$posts" />
         </aside>
     </main>
+
+    {{-- MEDIA TERBARU: berita, pengumuman, artikel, panduan --}}
+    @if ($posts->isNotEmpty())
+        <section class="max-w-6xl mx-auto px-4 pb-6">
+            <div class="flex items-end justify-between gap-4">
+                <h2 class="inline-block text-xl sm:text-2xl font-extrabold text-navy-800 pb-3 border-b-2 border-navy-800">Media Terbaru</h2>
+                <a href="{{ route('media.index') }}" class="text-sm font-bold text-navy-700 hover:underline pb-3 whitespace-nowrap">
+                    Lihat semua <i class="fa-solid fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach ($posts as $post)
+                    <x-post-card :post="$post" />
+                @endforeach
+            </div>
+        </section>
+    @endif
 </x-layouts.public>

@@ -1,7 +1,7 @@
-@props(['title' => null, 'description' => null, 'canonical' => null, 'menu' => null, 'activeCat' => null])
+@props(['title' => null, 'description' => null, 'canonical' => null, 'image' => null, 'imageAlt' => null, 'ogType' => 'website', 'robots' => null, 'menu' => null, 'activeCat' => null])
 {{--
     Layout situs publik: topbar navy, header putih (logo + "JDIH Kota Jayapura"), navbar biru,
-    footer gelap 3 kolom. Menu utama: Beranda, Profil, Produk Hukum (dropdown kategori), Usulan, Kontak.
+    footer gelap 3 kolom. Menu utama: Beranda, Profil, Produk Hukum (dropdown kategori), Media, Statistik, Usulan, Kontak.
     Tombol "Masuk" sengaja tidak ada di topbar (login lewat tautan footer); "Dasbor" tampil bila sudah login.
 --}}
 @php
@@ -9,6 +9,8 @@
         ['id' => 'beranda', 'label' => 'Beranda', 'href' => route('home')],
         ['id' => 'profil', 'label' => 'Profil', 'href' => route('profile')],
         ['id' => 'produk', 'label' => 'Produk Hukum', 'href' => route('documents.index'), 'children' => true],
+        ['id' => 'media', 'label' => 'Media', 'href' => route('media.index')],
+        ['id' => 'statistik', 'label' => 'Statistik', 'href' => route('statistics')],
         ['id' => 'usulan', 'label' => 'Usulan', 'href' => route('proposals.index')],
         ['id' => 'kontak', 'label' => 'Kontak', 'href' => route('contact')],
     ];
@@ -17,7 +19,8 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
-    @include('partials.head', ['title' => $title, 'description' => $description, 'canonical' => $canonical])
+    @include('partials.head', ['title' => $title, 'description' => $description, 'canonical' => $canonical, 'image' => $image,
+        'imageAlt' => $imageAlt, 'ogType' => $ogType, 'robots' => $robots])
     {{ $head ?? '' }}
 </head>
 <body class="font-sans bg-slate-50 text-slate-700 antialiased">
@@ -27,7 +30,12 @@
     {{-- TOPBAR --}}
     <div class="bg-navy-950 text-white text-xs sm:text-sm">
         <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-center sm:justify-between gap-4">
-            <p class="hidden sm:block">Jaringan Dokumentasi dan Informasi Hukum</p>
+            {{-- Tanggal & jam realtime WIT (tanpa detik); teks awal dari server, diperbarui Alpine `clock` --}}
+            <p class="hidden sm:flex items-center gap-2" x-data="clock">
+                <i class="fa-regular fa-calendar text-orange-400"></i>
+                <time datetime="{{ now()->toIso8601String() }}"><span x-text="date">{{ now()->translatedFormat('l, j F Y') }}</span>
+                    <span class="text-white/50 mx-1">·</span><i class="fa-regular fa-clock text-orange-400 mr-1"></i><span x-text="time">{{ now()->format('H.i') }}</span> WIT</time>
+            </p>
             <div class="flex items-center gap-3">
                 <a href="{{ tel_link($site['phone']) }}" class="hover:text-orange-400"><i class="fa-solid fa-phone text-orange-400 mr-1.5"></i>{{ $site['phone'] }}</a>
                 <span class="opacity-50 hidden md:inline">|</span>
@@ -46,12 +54,31 @@
     </div>
 
     {{-- HEADER --}}
-    <header class="bg-white">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-4 min-w-0">
-                <img src="{{ asset('images/logo-kota-256.png') }}" alt="Logo Kota Jayapura" class="h-14 sm:h-16 w-auto" width="56" height="64">
-                <span class="text-2xl sm:text-4xl font-extrabold tracking-tight text-navy-700">JDIH Kota Jayapura</span>
+    <header class="bg-white header-grid">
+        {{-- xl+: grid 3 kolom (judul | pimpinan daerah di tengah, digeser sedikit ke kanan | Kabag Hukum di kanan) agar bagian tengah benar-benar di tengah --}}
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <img src="{{ asset('images/logo-jdihn-256.png') }}" alt="Logo JDIHN" class="logo-main h-16 sm:h-24 w-auto shrink-0" width="96" height="96">
+                <span class="text-2xl sm:text-4xl xl:text-3xl font-extrabold tracking-tight text-navy-700 leading-tight">JDIH Kota Jayapura</span>
             </a>
+            @php
+                $leaders = array_filter(config('jdih.header_leaders', []), fn ($p) => ! empty($p['name']));
+                $official = config('jdih.header_official');
+            @endphp
+            @if ($leaders)
+                <div class="hidden xl:flex items-start justify-center gap-2 xl:translate-x-12" aria-label="Pimpinan Kota Jayapura">
+                    @foreach ($leaders as $person)
+                        <x-official :person="$person" />
+                    @endforeach
+                </div>
+            @else
+                <span class="hidden xl:block"></span>
+            @endif
+            @if (! empty($official['name']))
+                <div class="hidden md:flex ml-auto xl:justify-self-end" aria-label="Pejabat penanggung jawab JDIH">
+                    <x-official :person="$official" />
+                </div>
+            @endif
             <button class="lg:hidden w-10 h-10 shrink-0 rounded border border-slate-200 text-navy-700 grid place-items-center"
                     @click="mobileMenu = !mobileMenu; $dispatch('toggle-menu')" aria-label="Menu">
                 <i class="fa-solid" :class="mobileMenu ? 'fa-xmark' : 'fa-bars'"></i>
@@ -119,13 +146,17 @@
     {{ $slot }}
 </div>
 
+{{-- TAUTAN TERKAIT + CTA PORTAL KOTA JAYAPURA (di atas footer) --}}
+<x-related-links />
+<x-portal-cta />
+
 {{-- FOOTER --}}
-<footer class="bg-footer text-slate-300 mt-8">
+<footer class="bg-footer text-slate-300 pb-16 sm:pb-0">
     <div class="max-w-6xl mx-auto px-4 pt-14 pb-8">
         <div class="grid md:grid-cols-4 gap-10">
             <div class="md:col-span-2">
                 <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/logo-kota-256.png') }}" alt="" class="h-10 w-auto" width="35" height="40">
+                    <img src="{{ asset('images/logo-jdihn-256.png') }}" alt="" class="h-10 w-10 p-1 rounded-full bg-[#fff]" width="40" height="40">
                     <h2 class="text-lg font-extrabold text-white">JDIH Kota Jayapura</h2>
                 </div>
                 <p class="mt-4 max-w-md leading-relaxed">
@@ -137,6 +168,8 @@
                 <h2 class="text-lg font-extrabold text-white">Tautan Cepat</h2>
                 <ul class="mt-4 space-y-2.5 text-sm">
                     <li><a href="{{ route('documents.index') }}" class="hover:text-orange-400">Semua Produk Hukum</a></li>
+                    <li><a href="{{ route('media.index') }}" class="hover:text-orange-400">Media &amp; Panduan</a></li>
+                    <li><a href="{{ route('statistics') }}" class="hover:text-orange-400">Statistik Produk Hukum</a></li>
                     <li><a href="{{ route('proposals.index') }}" class="hover:text-orange-400">Usulan Produk Hukum OPD</a></li>
                     <li><a href="{{ route('profile') }}" class="hover:text-orange-400">Profil JDIH</a></li>
                     <li><a href="{{ route('profile') }}#faq" class="hover:text-orange-400">Bantuan / FAQ</a></li>
@@ -164,7 +197,6 @@
             <p class="flex flex-wrap justify-center gap-x-5 gap-y-1 pb-2">
                 <a href="{{ route('terms') }}" class="hover:text-orange-400">Prasyarat Penggunaan</a>
                 <a href="{{ route('privacy') }}" class="hover:text-orange-400">Kebijakan Privasi</a>
-                <a href="{{ route('status') }}" class="hover:text-orange-400 inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Status Sistem</a>
                 {{-- Tautan masuk petugas (sengaja hanya di footer, tidak di topbar) --}}
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="hover:text-orange-400">Dasbor</a>
@@ -173,16 +205,13 @@
                 @endauth
             </p>
             <p>&copy; {{ date('Y') }} JDIH Pemerintah Kota Jayapura. All rights reserved.</p>
-            <p class="flex items-center justify-center gap-1.5 text-slate-400">
-                Powered by
-                <a href="https://nokensoft.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-bold text-slate-300 hover:text-orange-400">
-                    <img src="{{ asset('images/nokensoft-48.png') }}" alt="Logo Nokensoft" class="h-5 w-auto">Nokensoft.com
-                </a>
-            </p>
         </div>
     </div>
 </footer>
 
+@if ($menu !== 'kontak')
+    <x-contact-float />
+@endif
 @include('partials.toast')
 @include('partials.confirm')
 {{ $scripts ?? '' }}

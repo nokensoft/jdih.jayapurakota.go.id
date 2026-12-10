@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Document;
+use App\Models\Post;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -24,6 +25,7 @@ class HomeController extends Controller
                 ['label' => 'Total Dokumen', 'value' => $counts->sum(), 'href' => route('documents.index')],
             ],
             'latest' => Document::with('category')->sorted('new')->limit(4)->get(),
+            'posts' => Post::published()->with('categories')->latestFirst()->limit(3)->get(),
         ]);
     }
 }

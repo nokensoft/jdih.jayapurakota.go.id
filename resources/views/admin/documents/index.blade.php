@@ -44,6 +44,8 @@
                     <th class="px-4 py-3 whitespace-nowrap">Jenis / Nomor</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3 text-center">PDF</th>
+                    <th class="px-4 py-3 text-right" title="Perangkat unik (satu IP dihitung sekali)">Pengunjung</th>
+                    <th class="px-4 py-3 text-right" title="Setiap kali halaman detail dibuka">Dilihat</th>
                     <th class="px-4 py-3 text-right">Unduhan</th>
                     <th class="px-4 py-3 text-right">Aksi</th>
                 </tr>
@@ -70,6 +72,8 @@
                                 <span class="text-slate-300" title="Belum ada berkas">&mdash;</span>
                             @endif
                         </td>
+                        <td class="px-4 py-3 text-right">{{ angka($d->visitors) }}</td>
+                        <td class="px-4 py-3 text-right">{{ angka($d->views) }}</td>
                         <td class="px-4 py-3 text-right">{{ angka($d->downloads) }}</td>
                         <td class="px-4 py-3">
                             <div class="flex justify-end gap-1">
@@ -84,7 +88,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-12 text-center text-slate-400"><i class="fa-solid fa-folder-open text-2xl block mb-2"></i>Tidak ada dokumen yang cocok.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-12 text-center text-slate-400"><i class="fa-solid fa-folder-open text-2xl block mb-2"></i>Tidak ada dokumen yang cocok.</td></tr>
                 @endforelse
             </tbody>
         </table>

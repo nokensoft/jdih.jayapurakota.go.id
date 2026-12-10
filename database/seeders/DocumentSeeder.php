@@ -74,7 +74,7 @@ class DocumentSeeder extends Seeder
                 'file_path' => $filePath,
                 'file_size' => $fileSize,
                 'pages' => $r['pages'] ?? null,
-                'downloads' => $r['downloads'] ?? 0,
+                'downloads' => 0, // statistik unduhan mulai dari nol (direset 10 Des 2026)
                 'source_url' => $r['sourceUrl'] ?? null,
                 'is_sample' => (bool) ($r['contoh'] ?? false),
                 'is_legacy' => (bool) ($r['arsipLama'] ?? false),
